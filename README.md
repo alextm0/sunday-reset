@@ -12,5 +12,7 @@ History is stored in your browser's localStorage only.
 
 ## Run it
 
+An experimental aviation theme lives in `flight.html` (globe view, each chore is a flight).
+
 Open `index.html` in a browser, or visit the GitHub Pages site. No build step.
 Animations use GSAP and canvas-confetti from cdnjs; the page still works without them.
