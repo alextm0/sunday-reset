@@ -12,164 +12,211 @@
 :root{
   color-scheme:dark;
   --bg:#04070e;--ink:#eef2f8;--ink-2:#b1bdd2;--ink-3:#738099;
-  --line:rgba(170,210,255,.11);--line-2:rgba(170,210,255,.22);
-  --surface:linear-gradient(180deg,rgba(14,21,37,.86),rgba(8,13,24,.88));
+  --line:rgba(170,210,255,.11);--line-2:rgba(170,210,255,.24);
+  --surface:linear-gradient(180deg,rgba(13,20,36,.88),rgba(8,13,24,.90));
   --surface-2:rgba(255,255,255,.07);
   --accent:#8fd0ff;--warm:#ffbe7b;--btn:#eef2f8;--btn-ink:#05080f;
   --ui:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--ui);overflow-x:clip;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--ui);overflow-x:clip;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
 .screen{position:relative;z-index:1;min-height:100vh;display:none}
-.screen.on{display:flex;animation:fadeUp .35s cubic-bezier(.2,.8,.2,1) both}
-@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.card{background:var(--surface);border:1px solid var(--line);box-shadow:0 24px 64px -32px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.05);border-radius:20px;padding:20px}
-h1{font:300 clamp(34px,3.6vw,48px)/1.08 var(--ui);letter-spacing:-.025em;margin:0;text-wrap:balance}
-h2{font:500 13px/1.3 var(--ui);color:var(--ink-3);margin:0 0 10px;letter-spacing:.02em;text-transform:uppercase}
-.lede{color:var(--ink-2);margin:10px 0 0;max-width:44ch;text-wrap:pretty}
-.btn{height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font-weight:500;white-space:nowrap;transition:background-color .15s ease-out,transform .15s ease-out,opacity .15s ease-out}
+.screen.on{display:flex;animation:fadeUp .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--surface);border:1px solid var(--line);box-shadow:0 24px 64px -32px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.05);border-radius:18px;padding:16px}
+.eyebrow{font:500 11px/1.2 var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+h1{font:300 clamp(24px,2.2vw,32px)/1.12 var(--ui);letter-spacing:-.025em;margin:0;text-wrap:balance}
+h2{font:500 11.5px/1.3 var(--ui);color:var(--ink-3);margin:0 0 8px;letter-spacing:.04em;text-transform:uppercase}
+.lede{color:var(--ink-2);font-size:13.5px;margin:4px 0 0;text-wrap:pretty}
+.btn{height:40px;padding:0 16px;border-radius:11px;border:1px solid var(--line);background:var(--surface-2);font-weight:500;white-space:nowrap;transition:background-color .15s ease-out,transform .15s ease-out,opacity .15s ease-out}
 .btn:not(:disabled):active{transform:scale(.97)}
 @media (hover:hover){.btn:hover{background:rgba(255,255,255,.12)}}
 .btn.primary{background:var(--btn);color:var(--btn-ink);border-color:transparent;font-weight:600}
 @media (hover:hover){.btn.primary:hover{background:#fff}}
-.btn.big{height:52px;padding:0 24px;border-radius:14px}
-kbd{font:500 12px var(--ui);padding:2px 6px;border-radius:6px;border:1px solid var(--line);color:var(--ink-2);background:rgba(255,255,255,.03)}
+.btn.big{height:46px;padding:0 22px;border-radius:12px}
+kbd{font:500 11px var(--ui);padding:2px 5px;border-radius:5px;border:1px solid var(--line);color:var(--ink-2);background:rgba(255,255,255,.04)}
 
-/* plan */
-#plan{flex-direction:column;padding:clamp(24px,4vw,48px) max(4vw,20px);gap:22px;width:min(900px,100%);pointer-events:none}
-#plan > *{pointer-events:auto}
-.pcols{display:grid;grid-template-columns:minmax(0,440px) minmax(0,360px);gap:16px;align-items:start}
-.pcols>.sched{margin:0;border-top:1px solid var(--line);padding-top:20px}
-@media (max-width:1200px){#plan{width:min(560px,100%)}.pcols{grid-template-columns:minmax(0,1fr)}}
-.dep{list-style:none;margin:0;padding:0;display:grid}
+/* plan: unified left-anchored control dock */
+#plan{
+  position:fixed;left:0;top:0;bottom:0;
+  width:clamp(360px,34vw,440px);
+  min-height:0;
+  padding:clamp(16px,2.4vh,28px) 18px clamp(14px,1.8vh,22px) clamp(20px,2.8vw,36px);
+  flex-direction:column;gap:12px;z-index:2;
+}
+.plan-hd{flex-shrink:0}
+.tabs{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;
+  border-radius:12px;background:rgba(8,13,24,.78);border:1px solid var(--line);
+  flex-shrink:0;
+}
+.tab{
+  height:34px;border:0;border-radius:8px;background:transparent;
+  color:var(--ink-2);font-size:13px;font-weight:500;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:background-color .15s ease,color .15s ease;
+}
+.tab[aria-selected=true]{background:rgba(143,208,255,.14);color:var(--ink)}
+.tab .badge{font-size:11px;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--ink-2)}
+.tab[aria-selected=true] .badge{background:rgba(143,208,255,.22);color:var(--accent)}
+
+.tab-panel{flex:1;min-height:0;display:none;flex-direction:column;gap:12px}
+.tab-panel.on{display:flex}
+
+.dep-card{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:14px 14px 12px}
+.dep{
+  list-style:none;margin:0;padding:0 4px 0 0;
+  flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:rgba(170,210,255,.2) transparent;
+}
+.dep::-webkit-scrollbar{width:5px}
+.dep::-webkit-scrollbar-thumb{background:rgba(170,210,255,.2);border-radius:999px}
 .row-w{position:relative;display:grid}
-.row{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:4px 14px;align-items:baseline;padding:12px 44px 12px 10px;border:0;border-radius:12px;background:transparent;text-align:start;transition:background-color .15s ease-out}
-.row + .rm{position:absolute;right:6px;top:50%;transform:translateY(-50%)}
+.row{display:grid;grid-template-columns:3.8em minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 36px 8px 8px;border:0;border-radius:10px;background:transparent;text-align:start;transition:background-color .15s ease-out}
+.row + .rm{position:absolute;right:4px;top:50%;transform:translateY(-50%)}
 .row-w + .row-w{border-top:1px solid var(--line)}
-.code{font-size:13px;color:var(--ink-3);font-weight:500}
-.row b{font-weight:500}
-.dest{font-size:14px;color:var(--ink-2);white-space:nowrap;text-align:end;display:grid}
-.dest small{font-size:12px;color:var(--ink-3)}
+.code{font-size:12px;color:var(--ink-3);font-weight:500}
+.row b{font-weight:500;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dest{font-size:13px;color:var(--ink-2);white-space:nowrap;text-align:end;display:grid;line-height:1.2}
+.dest small{font-size:11px;color:var(--ink-3)}
 @media (hover:hover){.row:hover{background:var(--surface-2)}}
-.row[aria-pressed=true]{background:rgba(143,208,255,.13)}
+.row[aria-pressed=true]{background:rgba(143,208,255,.14)}
 .row[aria-pressed=true] .code{color:var(--accent)}
-.rm{width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:var(--ink-3);display:grid;place-items:center;transition:opacity .15s ease-out,background-color .15s ease-out}
-.rm::after{content:"";position:absolute;inset:-6px}
-.rm svg{width:16px;height:16px}
+.rm{width:28px;height:28px;border-radius:50%;border:0;background:transparent;color:var(--ink-3);display:grid;place-items:center;transition:opacity .15s ease-out,background-color .15s ease-out}
+.rm::after{content:"";position:absolute;inset:-4px}
+.rm svg{width:14px;height:14px}
 @media (hover:hover){.row-w .rm,.log li .rm{opacity:0}.row-w:hover .rm,.log li:hover .rm,.rm:focus-visible{opacity:1}.rm:hover{background:var(--surface-2);color:var(--ink)}}
-.add{display:flex;gap:8px;margin-top:12px}
-.add input{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(4,7,14,.45);padding:0 14px;font-size:16px}
+.add{display:flex;gap:8px;margin-top:10px;flex-shrink:0}
+.add input{flex:1;height:38px;border-radius:10px;border:1px solid var(--line);background:rgba(4,7,14,.55);padding:0 12px;font-size:14px}
 .add input::placeholder{color:var(--ink-3)}
-.link{background:none;border:0;padding:8px 0;color:var(--ink-3);text-decoration:underline;text-underline-offset:3px;font-size:13px}
-.sched{margin-top:16px;padding-top:18px;border-top:1px solid var(--line)}
-.sched-q{font-size:15px;color:var(--ink-2);margin:0 0 4px}
+.add .btn{height:38px;padding:0 14px;font-size:13.5px}
+.link{background:none;border:0;padding:4px 0;color:var(--ink-3);text-decoration:underline;text-underline-offset:3px;font-size:12.5px}
+
+/* Docked dispatch card inside left dock */
+.sched{flex-shrink:0;padding:14px 16px}
+.sched[hidden]{display:none}
+.sched-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:2px}
+.sched-q{font-size:14px;color:var(--ink-2);margin:0}
 .sched-q b{color:var(--ink);font-weight:500}
-.hint{color:var(--ink-3);font-size:14px;margin:0 0 14px}
-.dial{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.stepper{display:flex;align-items:center;gap:4px}
-.stepper button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);font-size:20px;line-height:1}
-.stepper button:active{transform:scale(.96)}
-.mins{font:200 60px/1 var(--ui);min-width:2.1ch;text-align:center;letter-spacing:-.03em}
-.mins-u{color:var(--ink-3);font-size:14px}
-.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-.chip{position:relative;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink-2);font-size:14px}
-.chip::after{content:"";position:absolute;inset:-5px 0}
-.chip[aria-pressed=true]{color:var(--ink);background:var(--surface-2);border-color:var(--line-2)}
-.go{display:flex;align-items:center;gap:14px;margin-top:18px;flex-wrap:wrap}
-.go p{margin:0;color:var(--ink-3);font-size:13px}
-.logcard{position:fixed;right:max(3vw,20px);bottom:max(3vw,20px);width:min(340px,40vw);z-index:2}
-.big-n{font:200 44px/1 var(--ui);letter-spacing:-.02em;margin:0}
-.big-l{color:var(--ink-2);margin:6px 0 0;font-size:14px}
-.log{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px;max-height:30vh;overflow:auto;overscroll-behavior:contain}
-.log li{display:grid;grid-template-columns:minmax(0,1fr) auto 28px;gap:2px 10px;align-items:center;font-size:14px}
+.route-pill{font-size:11px;font-weight:500;letter-spacing:.04em;color:var(--accent);padding:2px 8px;border-radius:999px;background:rgba(143,208,255,.1);border:1px solid rgba(143,208,255,.18);white-space:nowrap}
+.hint{color:var(--ink-3);font-size:12.5px;margin:2px 0 10px}
+.dial{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);font-size:18px;line-height:1}
+.stepper button:active{transform:scale(.95)}
+.mins{font:200 40px/1 var(--ui);min-width:2ch;text-align:center;letter-spacing:-.03em}
+.mins-u{color:var(--ink-3);font-size:12.5px}
+.presets{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.chip{position:relative;height:28px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink-2);font-size:12.5px}
+.chip[aria-pressed=true]{color:var(--ink);background:rgba(143,208,255,.14);border-color:rgba(143,208,255,.32)}
+.go{display:flex;align-items:center;gap:12px;margin-top:12px}
+.go .btn.primary{flex:1;height:42px}
+.go p{margin:0;color:var(--ink-3);font-size:11.5px;white-space:nowrap}
+
+/* Log tab panel */
+.log-panel-card{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:16px}
+.big-n{font:200 36px/1 var(--ui);letter-spacing:-.02em;margin:0}
+.big-l{color:var(--ink-2);margin:4px 0 0;font-size:13.5px}
+.log{list-style:none;margin:12px 0 0;padding:0 4px 0 0;display:grid;gap:10px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(170,210,255,.2) transparent}
+.log li{display:grid;grid-template-columns:minmax(0,1fr) auto 26px;gap:2px 8px;align-items:center;font-size:13.5px}
 .log .t{color:var(--ink-2);white-space:nowrap}
-.log .rm{width:28px;height:28px;position:relative}
+.log .rm{width:26px;height:26px;position:relative}
 .bars{grid-column:1/-1;display:grid;gap:2px}
 .bar{height:3px;border-radius:2px;background:rgba(255,255,255,.16);transform-origin:left}
 .bar.a{background:var(--accent)}
-.insight{margin:14px 0 0;font-size:14px;color:var(--ink-2);text-wrap:pretty}
+.insight{margin:12px 0 0;font-size:13px;color:var(--ink-2);text-wrap:pretty}
 .insight b{color:var(--ink);font-weight:500}
-.foot{color:var(--ink-3);font-size:13px;margin:0}
-.drag-hint{position:fixed;right:max(3vw,24px);top:max(3vw,24px);z-index:1;font-size:12px;color:var(--ink-3);letter-spacing:.02em;pointer-events:none;opacity:.8}
+.log-foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.foot{color:var(--ink-3);font-size:12px;margin:0;flex-shrink:0}
+.drag-hint{position:fixed;right:max(2.5vw,24px);bottom:max(2.5vh,20px);z-index:1;font-size:12px;color:var(--ink-3);letter-spacing:.02em;pointer-events:none;opacity:.8}
 
 /* timer: serene monitor-first cockpit */
 #stage{position:fixed;inset:0;z-index:0}
 #stage canvas{display:block;width:100%;height:100%}
-body.planning #stage{cursor:grab}
-body.planning #stage.grabbing{cursor:grabbing}
+body.planning #stage,body.flying #stage{cursor:grab}
+body.planning #stage.grabbing,body.flying #stage.grabbing{cursor:grabbing}
 .lbl{position:fixed;left:0;top:0;z-index:0;font-size:12.5px;font-weight:500;color:var(--ink-2);pointer-events:none;white-space:nowrap;text-shadow:0 1px 10px rgba(0,0,0,.95),0 0 2px #000;letter-spacing:.01em;will-change:transform}
 .lbl.dest{color:var(--ink)}
 .lbl::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:middle;opacity:.85}
-#timer{display:none;position:fixed;inset:0;padding:clamp(20px,3vw,40px);pointer-events:none}
+#timer{display:none;position:fixed;inset:0;padding:clamp(18px,3vw,36px);pointer-events:none}
 #timer.on{display:block}
-#timer::before{content:"";position:absolute;inset:0 0 auto 0;height:36vh;background:linear-gradient(180deg,rgba(4,7,14,.55) 0%,rgba(4,7,14,.18) 55%,transparent 100%);pointer-events:none}
-.sky{position:absolute;left:50%;top:clamp(28px,6.5vh,84px);transform:translateX(-50%);text-align:center;display:grid;justify-items:center;gap:8px}
-.clock{font:200 clamp(76px,9.5vw,156px)/.88 var(--ui);letter-spacing:-.045em;margin:0;text-shadow:0 4px 36px rgba(4,7,14,.85),0 0 44px rgba(143,208,255,.22);transition:opacity .35s ease}
-.sub{color:var(--ink-2);font-size:clamp(14px,1.15vw,18px);letter-spacing:.01em;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+#timer::before{content:"";position:absolute;inset:0 0 auto 0;height:30vh;background:linear-gradient(180deg,rgba(4,7,14,.58) 0%,rgba(4,7,14,.18) 58%,transparent 100%);pointer-events:none}
+.sky{position:absolute;left:50%;top:clamp(18px,3.8vh,48px);transform:translateX(-50%);text-align:center;display:grid;justify-items:center;gap:4px}
+.clock{font:200 clamp(62px,8vw,132px)/.9 var(--ui);letter-spacing:-.045em;margin:0;text-shadow:0 4px 32px rgba(4,7,14,.85),0 0 40px rgba(143,208,255,.20);transition:opacity .35s ease}
+.sub{color:var(--ink-2);font-size:clamp(13px,1.05vw,16px);letter-spacing:.01em;text-shadow:0 2px 12px rgba(0,0,0,.9)}
 .side{transition:opacity .65s ease-out;pointer-events:auto}
 .idle .side{opacity:0;pointer-events:none}
-.idle .side.keep{opacity:.72}
-.s-left{position:absolute;left:clamp(20px,3vw,40px);top:50%;transform:translateY(-50%);width:min(300px,28vw);display:grid;gap:16px;padding:18px 20px;border-radius:18px;background:rgba(5,9,18,.34);border:1px solid rgba(170,210,255,.08)}
-.flt{display:grid;gap:2px}
-.flt .code{font-size:12px;letter-spacing:.04em;color:var(--accent)}
-.flt b{font:500 20px/1.25 var(--ui)}
-.route{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;font-size:13px;color:var(--ink-2)}
+.idle .side.keep{opacity:.78}
+
+/* Top-left compact flight strip (never blocks horizon or planet center) */
+.s-left{
+  position:absolute;left:clamp(18px,2.8vw,36px);top:clamp(18px,3vh,32px);
+  width:min(296px,28vw);display:grid;gap:10px;
+  padding:14px 16px;border-radius:16px;
+  background:rgba(5,9,18,.48);border:1px solid rgba(170,210,255,.10);
+}
+.flt{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.flt b{font:500 16px/1.25 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flt .code{font-size:11.5px;letter-spacing:.04em;color:var(--accent);white-space:nowrap}
+.route{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2)}
 .route .ln{position:relative;height:1px;background:rgba(255,255,255,.22)}
 .route .ln i{position:absolute;left:0;top:0;height:1px;width:0;background:var(--accent);box-shadow:0 0 8px var(--accent)}
-.route .ln svg{position:absolute;top:-7px;width:14px;height:14px;margin-left:-7px;left:0;color:var(--ink);transform:rotate(90deg)}
-.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:0}
-.facts dt{color:var(--ink-3)}.facts dd{margin:0;text-align:end}
-.msg{font:300 16px/1.45 var(--ui);color:var(--ink);margin:0;max-width:26ch;text-wrap:pretty;padding-left:14px;border-left:1px solid rgba(143,208,255,.32);transition:opacity .25s ease}
-.s-tr{position:absolute;right:clamp(20px,3vw,40px);top:clamp(20px,3vw,40px);display:flex;gap:8px;align-items:center}
-.cam-btn{height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:rgba(6,10,20,.55);color:var(--ink-2);font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:8px;transition:background-color .15s ease-out,color .15s ease-out}
-.cam-btn b{color:var(--ink);font-weight:500}
-@media (hover:hover){.cam-btn:hover{background:rgba(12,18,34,.82);color:var(--ink)}}
-.icon{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(6,10,20,.55);display:grid;place-items:center;color:var(--ink-2);transition:background-color .15s ease-out,color .15s ease-out}
-.icon svg{width:18px;height:18px}
-@media (hover:hover){.icon:hover{background:rgba(12,18,34,.82);color:var(--ink)}}
-.s-br{position:absolute;right:clamp(20px,3vw,40px);bottom:clamp(20px,3vw,40px);display:grid;gap:8px;justify-items:end}
+.route .ln svg{position:absolute;top:-6.5px;width:13px;height:13px;margin-left:-6.5px;left:0;color:var(--ink);transform:rotate(90deg)}
+.facts{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--ink-3);margin:0}
+.facts b{color:var(--ink-2);font-weight:500}
+.msg{font:300 14px/1.4 var(--ui);color:var(--ink);margin:0;text-wrap:pretty;padding-left:10px;border-left:1px solid rgba(143,208,255,.32);transition:opacity .25s ease}
+
+.s-tr{position:absolute;right:clamp(18px,2.8vw,36px);top:clamp(18px,3vh,32px);display:flex;gap:8px;align-items:center}
+.view-seg{display:inline-flex;padding:3px;border-radius:11px;background:rgba(6,10,20,.62);border:1px solid var(--line);gap:2px}
+.view-seg button{height:32px;padding:0 11px;border-radius:8px;border:0;background:transparent;color:var(--ink-2);font-size:12.5px;font-weight:500;transition:background-color .15s ease,color .15s ease}
+.view-seg button[aria-pressed=true]{background:rgba(143,208,255,.16);color:var(--ink)}
+.icon{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:rgba(6,10,20,.62);display:grid;place-items:center;color:var(--ink-2);transition:background-color .15s ease-out,color .15s ease-out}
+.icon svg{width:17px;height:17px}
+@media (hover:hover){.icon:hover,.view-seg button:not([aria-pressed=true]):hover{background:rgba(12,18,34,.85);color:var(--ink)}}
+.s-br{position:absolute;right:clamp(18px,2.8vw,36px);bottom:clamp(18px,3vh,32px);display:grid;gap:8px;justify-items:end}
 .s-br .row2{display:flex;gap:8px}
 .keys{color:var(--ink-3);font-size:12px}
 .paused .clock{opacity:.45}
-@media (max-width:760px){
-  .s-left{top:auto;bottom:108px;transform:none;width:auto;right:20px;padding:12px 14px}
-  .s-left .facts,.s-left .msg{display:none}
-  .s-br{left:20px;justify-items:stretch}.s-br .row2 .btn{flex:1}.keys{display:none}
-  .drag-hint{display:none}
-}
 
 /* result */
-#result{flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:40px max(5vw,20px) clamp(32px,8vh,96px);gap:6px;text-shadow:0 2px 24px #04070e}
-#result::before{content:"";position:fixed;inset:auto 0 0 0;height:52vh;background:linear-gradient(0deg,rgba(4,7,14,.86) 0%,rgba(4,7,14,.52) 55%,transparent 100%);pointer-events:none;z-index:-1}
-.r-eye{color:var(--ink-2);margin:0;font-size:16px}
-.r-big{font:200 clamp(56px,7vw,112px)/1 var(--ui);letter-spacing:-.035em;margin:0}
-.r-line{font:300 clamp(18px,1.7vw,24px)/1.35 var(--ui);max-width:36ch;margin:6px 0 0;text-wrap:balance}
-.r-cmp{width:min(480px,90vw);margin:22px 0 4px;display:grid;gap:10px;text-align:start}
-.r-row{display:grid;grid-template-columns:7em minmax(0,1fr) 4em;gap:12px;align-items:center;font-size:14px;color:var(--ink-2)}
+#result{flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:32px max(5vw,20px) clamp(28px,6vh,68px)}
+.r-card{background:linear-gradient(180deg,rgba(10,16,30,.82),rgba(6,10,20,.90));border:1px solid var(--line);border-radius:22px;padding:clamp(22px,3vw,34px) clamp(24px,4vw,42px);box-shadow:0 30px 80px -30px rgba(0,0,0,.9);display:grid;justify-items:center;gap:6px;max-width:540px;width:100%}
+.r-eye{color:var(--ink-2);margin:0;font-size:15px}
+.r-big{font:200 clamp(48px,6vw,88px)/1 var(--ui);letter-spacing:-.035em;margin:0}
+.r-line{font:300 clamp(16px,1.4vw,20px)/1.35 var(--ui);max-width:34ch;margin:4px 0 0;text-wrap:balance}
+.r-cmp{width:100%;margin:16px 0 4px;display:grid;gap:8px;text-align:start}
+.r-row{display:grid;grid-template-columns:6.5em minmax(0,1fr) 4em;gap:12px;align-items:center;font-size:13.5px;color:var(--ink-2)}
 .r-row .bar{height:4px;animation:growX .8s cubic-bezier(.16,1,.3,1) both}
 @keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .r-row .v{text-align:end;white-space:nowrap;color:var(--ink)}
-.r-ctl{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;justify-content:center}
+.r-ctl{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;justify-content:center}
 
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:6;display:none;align-items:center;gap:14px;padding:8px 8px 8px 18px;border-radius:14px;background:#101727;border:1px solid var(--line);box-shadow:0 20px 50px -20px #000;font-size:15px}
-.toast.on{display:flex}.toast .btn{height:36px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:6;display:none;align-items:center;gap:14px;padding:8px 8px 8px 18px;border-radius:14px;background:#101727;border:1px solid var(--line);box-shadow:0 20px 50px -20px #000;font-size:14px}
+.toast.on{display:flex}.toast .btn{height:34px}
 .sheet{position:fixed;inset:0;z-index:5;display:none;place-items:center;background:rgba(0,0,0,.55)}
 .sheet.on{display:grid}
-.sheet .card{max-width:420px;margin:20px;background:#0d1320}
-.sheet h3{font:400 22px/1.2 var(--ui);margin:0 0 8px}
-.sheet p{color:var(--ink-2);margin:0 0 18px}
+.sheet .card{max-width:420px;margin:20px;background:#0d1320;padding:22px}
+.sheet h3{font:400 20px/1.2 var(--ui);margin:0 0 8px}
+.sheet p{color:var(--ink-2);margin:0 0 18px;font-size:14.5px}
 .sheet .r{display:flex;gap:10px;flex-wrap:wrap}
 
-@media (max-width:900px){
-  #plan{width:100%;padding-bottom:20px}
-  .logcard{position:relative;right:auto;bottom:auto;width:auto;margin:0 max(4vw,20px) 32px}
-  body.planning #stage,body.planning .lbl{opacity:.35}
+@media (max-width:960px){
+  #plan{position:relative;width:100%;height:auto;min-height:100vh;padding:20px 16px 32px}
+  .dep-card{flex:none;max-height:420px}
+  body.planning #stage,body.planning .lbl{opacity:.32}
   .drag-hint{display:none}
+}
+@media (max-width:760px){
+  .sky{top:72px}
+  .s-left{top:auto;bottom:92px;left:16px;right:16px;width:auto;padding:10px 14px}
+  .s-left .facts,.s-left .msg{display:none}
+  .s-tr{left:16px;right:16px;justify-content:space-between}
+  .s-br{left:16px;right:16px;justify-items:stretch}.s-br .row2 .btn{flex:1}.keys{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
 </style>
@@ -180,21 +227,32 @@ body.planning #stage.grabbing{cursor:grabbing}
 <div class="drag-hint" id="drag-hint">Drag globe to inspect</div>
 <main>
 <section id="plan" class="screen on" aria-labelledby="plan-h">
-  <div>
+  <header class="plan-hd">
+    <p class="eyebrow">Sunday Reset · Flight</p>
     <h1 id="plan-h">Where are we flying first?</h1>
-    <p class="lede">Every chore is a short flight. Guess the flight time, take off, and see when you really land.</p>
+    <p class="lede">Every chore is a short flight. Guess the time, take off, and see when you land.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Flight planning">
+    <button type="button" class="tab" id="tab-dep" role="tab" aria-selected="true" aria-controls="panel-dep">Departures</button>
+    <button type="button" class="tab" id="tab-log" role="tab" aria-selected="false" aria-controls="panel-log">Today's log <span class="badge num" id="log-badge">0</span></button>
   </div>
-  <div class="pcols">
-  <div class="card">
-    <h2 id="dep-h">Departures from Bucharest</h2>
-    <ul class="dep" id="dep" aria-labelledby="dep-h"></ul>
-    <form class="add" id="add-form">
-      <input id="add-in" aria-label="Add your own chore" placeholder="Add a flight, e.g. water the plants" autocomplete="off" maxlength="40">
-      <button class="btn" type="submit">Add</button>
-    </form>
+
+  <div id="panel-dep" class="tab-panel on" role="tabpanel" aria-labelledby="tab-dep">
+    <div class="card dep-card">
+      <h2 id="dep-h">Departures from Bucharest</h2>
+      <ul class="dep" id="dep" aria-labelledby="dep-h"></ul>
+      <form class="add" id="add-form">
+        <input id="add-in" aria-label="Add your own chore" placeholder="Add a flight, e.g. water the plants" autocomplete="off" maxlength="40">
+        <button class="btn" type="submit">Add</button>
+      </form>
     </div>
+
     <div class="card sched" id="sched" hidden>
-      <p class="sched-q"><b id="s-name">Dishes</b> to <b id="s-city">Lisbon</b>. How long will this flight take?</p>
+      <div class="sched-top">
+        <p class="sched-q"><b id="s-name">Dishes</b> to <b id="s-city">Lisbon</b></p>
+        <span class="route-pill num" id="s-route">OTP → LIS</span>
+      </div>
       <p class="hint" id="s-hint"></p>
       <div class="dial">
         <div class="stepper">
@@ -206,12 +264,24 @@ body.planning #stage.grabbing{cursor:grabbing}
       </div>
       <div class="presets" id="presets"></div>
       <div class="go">
-        <button class="btn primary big" id="start" type="button">Take off</button>
-        <p><kbd>Enter</kbd> takes off · <kbd>↑</kbd><kbd>↓</kbd> change the guess</p>
+        <button class="btn primary" id="start" type="button">Take off</button>
+        <p><kbd>Enter</kbd> · <kbd>↑</kbd><kbd>↓</kbd></p>
       </div>
     </div>
   </div>
-  <p class="foot">History stays in this browser and is shared with the sunrise version. <button class="link" id="clear" type="button">Clear history</button></p>
+
+  <div id="panel-log" class="tab-panel" role="tabpanel" aria-labelledby="tab-log">
+    <div class="card log-panel-card">
+      <h2>Today's flight log</h2>
+      <div id="today" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
+      <div class="log-foot">
+        <span class="foot">Shared with sunrise mode</span>
+        <button class="link" id="clear" type="button">Clear history</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot">History stays in this browser.</p>
 </section>
 
 <section id="timer" class="screen" aria-label="Flight in progress">
@@ -220,16 +290,19 @@ body.planning #stage.grabbing{cursor:grabbing}
     <div class="sub num" id="t-sub"></div>
   </div>
   <aside class="side keep s-left">
-    <div class="flt"><span class="code num" id="t-code">RS 120</span><b id="t-name">Dishes</b></div>
+    <div class="flt"><b id="t-name">Dishes</b><span class="code num" id="t-code">RS 120</span></div>
     <div class="route" aria-hidden="true"><span id="t-from">OTP</span><span class="ln"><i id="t-track"></i><svg id="t-pl" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.9 0 1.2 1.6 1.2 3.5V9l8 5v2l-8-2.5V19l2.5 1.8V22L12 21l-3.7 1v-1.2L10.8 19v-5.5L2.8 16v-2l8-5V5.5C10.8 3.6 11.1 2 12 2z"/></svg></span><span id="t-to">LIS</span></div>
-    <dl class="facts num">
-      <dt>Scheduled</dt><dd id="t-sched">20 min</dd>
-      <dt id="t-rem-l">To landing</dt><dd id="t-rem">20:00</dd>
-    </dl>
+    <div class="facts num">
+      <span>Scheduled <b id="t-sched">20 min</b></span>
+      <span><span id="t-rem-l">To landing</span> <b id="t-rem">20:00</b></span>
+    </div>
     <p class="msg" id="t-msg" aria-live="polite"></p>
   </aside>
   <div class="side s-tr">
-    <button class="cam-btn" id="cam-btn" type="button" aria-label="Switch camera view">View <b id="cam-lbl">Cruise</b> <kbd>V</kbd></button>
+    <div class="view-seg" role="group" aria-label="Camera view">
+      <button type="button" id="v-air" data-view="airspace" aria-pressed="true">Airspace</button>
+      <button type="button" id="v-world" data-view="world" aria-pressed="false">World</button>
+    </div>
     <button class="icon" id="fs" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button class="icon" id="back" type="button" aria-label="Stop this flight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
   </div>
@@ -243,21 +316,18 @@ body.planning #stage.grabbing{cursor:grabbing}
 </section>
 
 <section id="result" class="screen" aria-labelledby="r-big">
-  <p class="r-eye" id="r-eye">Landed in Lisbon.</p>
-  <p class="r-big num" id="r-big">8 minutes</p>
-  <p class="r-line" id="r-line"></p>
-  <div class="r-cmp" id="r-cmp"></div>
-  <div class="r-ctl">
-    <button class="btn primary big" id="next" type="button">Next flight</button>
-    <button class="btn big" id="rest" type="button">That's enough for now</button>
+  <div class="r-card">
+    <p class="r-eye" id="r-eye">Landed in Lisbon.</p>
+    <p class="r-big num" id="r-big">8 minutes</p>
+    <p class="r-line" id="r-line"></p>
+    <div class="r-cmp" id="r-cmp"></div>
+    <div class="r-ctl">
+      <button class="btn primary big" id="next" type="button">Next flight</button>
+      <button class="btn big" id="rest" type="button">That's enough for now</button>
+    </div>
   </div>
 </section>
 </main>
-
-<aside class="card logcard" id="logcard" aria-labelledby="log-h">
-  <h2 id="log-h">Today's flight log</h2>
-  <div id="today"></div>
-</aside>
 
 <div class="toast" id="toast" role="status"><span id="toast-t"></span><button class="btn" id="undo" type="button">Undo</button></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-h">
@@ -312,8 +382,9 @@ const stage = $('#stage');
 const dom = {
   lHome: $('#l-home'), lDest: $('#l-dest'), dragHint: $('#drag-hint'),
   clock: $('#t-clock'), sub: $('#t-sub'), track: $('#t-track'), pl: $('#t-pl'),
-  remL: $('#t-rem-l'), rem: $('#t-rem'), msg: $('#t-msg'), camLbl: $('#cam-lbl'),
-  timer: $('#timer'), pause: $('#pause')
+  remL: $('#t-rem-l'), rem: $('#t-rem'), msg: $('#t-msg'),
+  timer: $('#timer'), pause: $('#pause'), vAir: $('#v-air'), vWorld: $('#v-world'),
+  logBadge: $('#log-badge')
 };
 
 /* ---------- fast spherical route math (no D3) ---------- */
@@ -348,35 +419,34 @@ function routeAlt(t){
   const climb = Math.min(1, tt / 0.08);
   const desc = tt > 0.88 ? Math.max(0, (1 - tt) / 0.12) : 1;
   const env = Math.sin(climb * Math.PI * 0.5) * Math.sin(desc * Math.PI * 0.5);
-  return 0.004 + 0.011 * env + 0.002 * Math.sin(Math.PI * tt);
+  return 0.005 + 0.020 * env;
 }
 
 /* ---------- 3D world (three.js, zero-leak GPU pipeline) ---------- */
-const CAM_MODES = ['cruise', 'wing', 'airspace'];
-const CAM_LABELS = { cruise: 'Cruise', wing: 'Wing', airspace: 'Airspace' };
-const scene = { mode:'plan', route:null, curve:null, t:0, hold:0, paused:false, camMode:'cruise' };
+const CAM_MODES = ['airspace', 'world'];
+const scene = { mode:'plan', route:null, curve:null, t:0, hold:0, paused:false, camMode:'airspace' };
 
 let T = null, R = null, S3, cam3, earthMat, cloudMesh, cloudMat, cirrusMesh, cirrusMat, atmoMat;
 let planeObj, navL, navR, strobeSpr, fullArcGroup, routeCoreMat, routeGlowMat;
 let homeSpr, destSpr, destRing, contrailL, contrailR, trailPosL, trailPosR;
-let camPos, camLook, camUp, viewX = 0, lastViewX = 999, spin = 0, lastT = performance.now();
+let camPos, camLook, camUp, viewX = 0, viewY = 0, lastViewX = 999, lastViewY = 999, spin = 0, lastT = performance.now();
 let dragYaw = 0, dragPitch = 0, dragging = false, dragX = 0, dragY = 0;
 let fpsFrames = 0, fpsSum = 0, fpsNow = 60, curDpr = 1, maxDpr = 1.5, dprCooldown = 0;
-let sunDir;
+let sunDir, curPlaneScale = 0.022;
 
-// pre-allocated scratch vectors/matrices (zero per-frame GC)
-let _vP, _vQ, _vU, _vF, _vRt, _vTmp, _vTmp2, _vTgtPos, _vTgtLook, _vTgtUp, _vDir, _m4, _q1;
-let trailHead = 0, trailClock = 0, trailSeeded = false;
+let _vP, _vQ, _vU, _vF, _vRt, _vTmp, _vTmp2, _vTgtPos, _vTgtLook, _vTgtUp, _vDir, _m4;
+let trailClock = 0, trailSeeded = false;
 const TRAIL_N = 48;
 
 function setCamMode(m){
   if (!CAM_MODES.includes(m)) return;
   scene.camMode = m;
-  dom.camLbl.textContent = CAM_LABELS[m];
+  dragYaw = 0; dragPitch = 0;
+  dom.vAir.setAttribute('aria-pressed', String(m === 'airspace'));
+  dom.vWorld.setAttribute('aria-pressed', String(m === 'world'));
 }
 function cycleCamMode(){
-  const idx = (CAM_MODES.indexOf(scene.camMode) + 1) % CAM_MODES.length;
-  setCamMode(CAM_MODES[idx]);
+  setCamMode(scene.camMode === 'airspace' ? 'world' : 'airspace');
 }
 
 function size(){
@@ -385,7 +455,7 @@ function size(){
   R.setSize(innerWidth, innerHeight);
   cam3.aspect = innerWidth / innerHeight;
   cam3.updateProjectionMatrix();
-  lastViewX = 999;
+  lastViewX = 999; lastViewY = 999;
 }
 
 function glowTex(){
@@ -404,13 +474,12 @@ function glowTex(){
    R: crisp land mask
    G: terrain elevation & coastal bathymetry
    B: warm night city lights
-   A: coastline crisp rim + faint graticule */
+   A: crisp coastline rim */
 function buildEarthDataTex(){
   const W = 2048, H = 1024;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
 
-  // Helper to draw antimeridian-safe polygons
   function traceLand(shiftLon){
     g.beginPath();
     for (let pi = 0; pi < LAND.coordinates.length; pi++) {
@@ -436,61 +505,50 @@ function buildEarthDataTex(){
     }
   }
 
-  // 1. Land mask onto temp canvas (so we can pack RGBA cleanly)
   g.fillStyle = '#000'; g.fillRect(0,0,W,H);
   g.fillStyle = '#fff';
   for (const sh of [0, -360, 360]) { traceLand(sh); g.fill('evenodd'); }
   const landImg = g.getImageData(0,0,W,H).data;
 
-  // 2. Coastline + coastal shelf + graticule
   g.clearRect(0,0,W,H);
-  // soft outer bathymetry glow
   g.lineJoin = 'round';
-  g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 14;
-  for (const sh of [0, -360, 360]) { traceLand(sh); g.stroke(); }
-  g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 5;
+  g.strokeStyle = 'rgba(255,255,255,0.20)'; g.lineWidth = 10;
   for (const sh of [0, -360, 360]) { traceLand(sh); g.stroke(); }
   const shelfImg = g.getImageData(0,0,W,H).data;
 
-  // crisp coastline (no graticule so low-altitude chase views stay razor sharp)
   g.clearRect(0,0,W,H);
-  g.strokeStyle = 'rgba(255,255,255,0.92)'; g.lineWidth = 1.1;
+  g.strokeStyle = 'rgba(255,255,255,0.90)'; g.lineWidth = 0.9;
   for (const sh of [0, -360, 360]) { traceLand(sh); g.stroke(); }
   const coastImg = g.getImageData(0,0,W,H).data;
 
-  // 3. Night city lights layer
+  // Tighter, jewel-like night city lights
   g.fillStyle = '#000'; g.fillRect(0,0,W,H);
   let seed = 1337;
   const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   const drawCityCluster = (lon, lat, radius, count) => {
     const cx = (lon + 180) / 360 * W, cy = (90 - lat) / 180 * H;
     const gr = g.createRadialGradient(cx, cy, 0, cx, cy, radius);
-    gr.addColorStop(0, 'rgba(255,255,255,0.95)');
-    gr.addColorStop(0.35, 'rgba(255,255,255,0.45)');
+    gr.addColorStop(0, 'rgba(255,255,255,0.90)');
+    gr.addColorStop(0.4, 'rgba(255,255,255,0.35)');
     gr.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = gr;
     g.beginPath(); g.arc(cx, cy, radius, 0, Math.PI*2); g.fill();
-    // suburban scatter dots
-    g.fillStyle = 'rgba(255,255,255,0.65)';
+    g.fillStyle = 'rgba(255,255,255,0.55)';
     for (let i = 0; i < count; i++) {
-      const a = rnd() * Math.PI * 2, d = (0.25 + rnd() * 0.9) * radius * 1.4;
-      const px = cx + Math.cos(a) * d, py = cy + Math.sin(a) * d * 0.72;
-      g.fillRect(px, py, 1.4, 1.4);
+      const a = rnd() * Math.PI * 2, d = (0.3 + rnd() * 0.95) * radius * 1.5;
+      g.fillRect(cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.72, 1.2, 1.2);
     }
   };
-  drawCityCluster(HOME.at[0], HOME.at[1], 10, 26);
-  Object.values(CITIES).forEach(c => drawCityCluster(c[1][0], c[1][1], 8.5, 22));
-  EXTRA_HUBS.forEach(([lo, la]) => drawCityCluster(lo, la, 7.2, 16));
-  // Subtle European & Mediterranean regional town scatter (masked by land later)
-  g.fillStyle = 'rgba(255,255,255,0.42)';
-  for (let i = 0; i < 420; i++) {
+  drawCityCluster(HOME.at[0], HOME.at[1], 6.5, 22);
+  Object.values(CITIES).forEach(c => drawCityCluster(c[1][0], c[1][1], 5.5, 18));
+  EXTRA_HUBS.forEach(([lo, la]) => drawCityCluster(lo, la, 4.8, 14));
+  g.fillStyle = 'rgba(255,255,255,0.36)';
+  for (let i = 0; i < 360; i++) {
     const lo = -10 + rnd() * 44, la = 35 + rnd() * 25;
-    const x = (lo + 180) / 360 * W, y = (90 - la) / 180 * H;
-    g.fillRect(x, y, 1.3, 1.3);
+    g.fillRect((lo + 180) / 360 * W, (90 - la) / 180 * H, 1.1, 1.1);
   }
   const cityImg = g.getImageData(0,0,W,H).data;
 
-  // 4. Pack RGBA
   const out = g.createImageData(W, H);
   const d = out.data;
   for (let y = 0; y < H; y++) {
@@ -501,7 +559,6 @@ function buildEarthDataTex(){
       const shelf = shelfImg[i + 3];
       const coast = coastImg[i + 3];
       const city = land > 90 ? cityImg[i] : 0;
-      // cheap deterministic multi-octave terrain variation
       const nx = x / W * 12.0;
       const n1 = Math.sin(nx * 2.1 + Math.cos(ny * 1.9)) * 0.5 + 0.5;
       const n2 = Math.sin(nx * 5.3 - ny * 4.7) * 0.5 + 0.5;
@@ -520,7 +577,7 @@ function buildEarthDataTex(){
   return tx;
 }
 
-/* Sculpted 3D commercial jetliner (~800 tris), nose pointing +Z, up +Y */
+/* Sculpted 3D commercial jetliner, nose pointing +Z, up +Y */
 function makePlane(){
   const g = new T.Group();
   const bodyMat = new T.MeshStandardMaterial({ color:0xf0f4fa, roughness:.32, metalness:.22 });
@@ -528,7 +585,6 @@ function makePlane(){
   const darkMat = new T.MeshStandardMaterial({ color:0x11192b, roughness:.2, metalness:.6 });
   const engMat  = new T.MeshStandardMaterial({ color:0x98a8c4, roughness:.35, metalness:.55 });
 
-  // Tapered fuselage via LatheGeometry (axis Y -> rotated to Z)
   const prof = [
     new T.Vector2(0.001, -0.56), new T.Vector2(0.018, -0.48), new T.Vector2(0.052, -0.28),
     new T.Vector2(0.068, -0.08), new T.Vector2(0.070, 0.22),  new T.Vector2(0.062, 0.38),
@@ -538,13 +594,11 @@ function makePlane(){
   fuse.rotation.x = Math.PI / 2;
   g.add(fuse);
 
-  // Cockpit windshield visor
   const visor = new T.Mesh(new T.SphereGeometry(0.048, 12, 8, 0, Math.PI, 0.25, 0.9), darkMat);
   visor.position.set(0, 0.022, 0.405);
   visor.scale.set(0.95, 0.72, 1.35);
   g.add(visor);
 
-  // Swept main wings (left & right) with 3.5 deg dihedral + winglets
   const wingShape = new T.Shape();
   wingShape.moveTo(0, 0.14);
   wingShape.lineTo(0.56, -0.18);
@@ -556,15 +610,11 @@ function makePlane(){
   wingGeo.rotateX(Math.PI / 2);
 
   const rWing = new T.Mesh(wingGeo, wingMat);
-  rWing.position.set(0.03, -0.01, 0.04);
-  rWing.rotation.z = 0.06;
+  rWing.position.set(0.03, -0.01, 0.04); rWing.rotation.z = 0.06;
   const lWing = new T.Mesh(wingGeo, wingMat);
-  lWing.scale.x = -1;
-  lWing.position.set(-0.03, -0.01, 0.04);
-  lWing.rotation.z = -0.06;
+  lWing.scale.x = -1; lWing.position.set(-0.03, -0.01, 0.04); lWing.rotation.z = -0.06;
   g.add(rWing, lWing);
 
-  // Swept blended winglets
   const wlShape = new T.Shape();
   wlShape.moveTo(0, 0); wlShape.lineTo(0.08, 0); wlShape.lineTo(0.02, 0.082); wlShape.lineTo(-0.015, 0.082); wlShape.closePath();
   const wlGeo = new T.ExtrudeGeometry(wlShape, { depth:0.008, bevelEnabled:false });
@@ -573,7 +623,6 @@ function makePlane(){
   const lWl = new T.Mesh(wlGeo, bodyMat); lWl.position.set(-0.564, 0.025, -0.18); lWl.rotation.z = 0.26;
   g.add(rWl, lWl);
 
-  // Twin underwing turbofan engines
   const podGeo = new T.CylinderGeometry(0.032, 0.026, 0.16, 12);
   podGeo.rotateX(Math.PI / 2);
   const rPod = new T.Mesh(podGeo, engMat); rPod.position.set(0.21, -0.038, 0.03);
@@ -584,7 +633,6 @@ function makePlane(){
   const lCore = new T.Mesh(coreGeo, glowMat); lCore.position.set(-0.21, -0.038, -0.051); lCore.rotation.y = Math.PI;
   g.add(rPod, lPod, rCore, lCore);
 
-  // Vertical tailfin
   const finShape = new T.Shape();
   finShape.moveTo(0, 0); finShape.lineTo(0.22, 0); finShape.lineTo(0.04, 0.22); finShape.lineTo(-0.04, 0.22); finShape.closePath();
   const finGeo = new T.ExtrudeGeometry(finShape, { depth:0.012, bevelEnabled:false });
@@ -593,7 +641,6 @@ function makePlane(){
   fin.position.set(-0.006, 0.03, -0.28);
   g.add(fin);
 
-  // Horizontal tailplanes
   const hShape = new T.Shape();
   hShape.moveTo(0, 0.05); hShape.lineTo(0.21, -0.09); hShape.lineTo(0.21, -0.14); hShape.lineTo(0, -0.06); hShape.closePath();
   const hGeo = new T.ExtrudeGeometry(hShape, { depth:0.009, bevelEnabled:false });
@@ -602,20 +649,17 @@ function makePlane(){
   const lTail = new T.Mesh(hGeo, wingMat); lTail.scale.x = -1; lTail.position.set(-0.015, 0.01, -0.40);
   g.add(rTail, lTail);
 
-  // Navigation lights & anti-collision strobe
   const gt = glowTex();
   const nav = col => {
     const s = new T.Sprite(new T.SpriteMaterial({ map:gt, color:col, blending:T.AdditiveBlending, depthWrite:false }));
     s.scale.setScalar(.13); return s;
   };
-  navL = nav(0xff485a); navL.position.set(-0.59, 0.075, -0.18); // Port = Red (-X when +Z is fwd, +Y up, +X is port in right-handed? Wait: cross(U, F) = +X!)
-  navR = nav(0x38f59d); navR.position.set(0.59, 0.075, -0.18);
-  // Note: makeBasis(Rt, U, F) where Rt = U x F -> +X is Port (left wing), -X is Starboard (right wing)
-  navL.position.x = 0.59; navR.position.x = -0.59;
+  navL = nav(0xff485a); navL.position.set(0.59, 0.075, -0.18);
+  navR = nav(0x38f59d); navR.position.set(-0.59, 0.075, -0.18);
   strobeSpr = nav(0xffffff); strobeSpr.position.set(0, 0.075, -0.04); strobeSpr.scale.setScalar(0.01);
   g.add(navL, navR, strobeSpr);
 
-  g.scale.setScalar(.015);
+  g.scale.setScalar(0.022);
   return g;
 }
 
@@ -639,23 +683,21 @@ function init3D(THREE){
   _vP = new T.Vector3(); _vQ = new T.Vector3(); _vU = new T.Vector3(); _vF = new T.Vector3();
   _vRt = new T.Vector3(); _vTmp = new T.Vector3(); _vTmp2 = new T.Vector3();
   _vTgtPos = new T.Vector3(); _vTgtLook = new T.Vector3(); _vTgtUp = new T.Vector3();
-  _vDir = new T.Vector3(); _m4 = new T.Matrix4(); _q1 = new T.Quaternion();
+  _vDir = new T.Vector3(); _m4 = new T.Matrix4();
   camPos = new T.Vector3(); camLook = new T.Vector3(); camUp = new T.Vector3(0,1,0);
 
-  // Twilight sun direction: places Europe in deep nocturnal indigo/twilight with warm golden sunset horizon ahead
   sunDir = new T.Vector3(-0.96, 0.14, -0.24).normalize();
-
   size();
 
-  // Multi-colored starfield (1600 stars with subtle warm/cool tints)
+  // Multi-colored starfield
   const n = 1600, sp = new Float32Array(n*3), sc = new Float32Array(n*3);
   const vStar = new T.Vector3();
   for (let i = 0; i < n; i++) {
     vStar.randomDirection().multiplyScalar(65 + Math.random()*55);
     sp[i*3] = vStar.x; sp[i*3+1] = vStar.y; sp[i*3+2] = vStar.z;
     const t = Math.random();
-    if (t < 0.25) { sc[i*3]=1.0; sc[i*3+1]=0.88; sc[i*3+2]=0.74; }      // warm amber star
-    else if (t < 0.65) { sc[i*3]=0.86; sc[i*3+1]=0.92; sc[i*3+2]=1.0; } // cool blue-white
+    if (t < 0.25) { sc[i*3]=1.0; sc[i*3+1]=0.88; sc[i*3+2]=0.74; }
+    else if (t < 0.65) { sc[i*3]=0.86; sc[i*3+1]=0.92; sc[i*3+2]=1.0; }
     else { sc[i*3]=0.96; sc[i*3+1]=0.97; sc[i*3+2]=1.0; }
   }
   const sg = new T.BufferGeometry();
@@ -663,7 +705,6 @@ function init3D(THREE){
   sg.setAttribute('color', new T.BufferAttribute(sc, 3));
   S3.add(new T.Points(sg, new T.PointsMaterial({ vertexColors:true, size:.20, sizeAttenuation:true, transparent:true, opacity:.78, depthWrite:false })));
 
-  // Earth sphere with single-pass custom twilight + procedural micro-detail + sparkling city lights + Fresnel rim
   const noiseGLSL = `
     float hash3(vec3 p) {
       p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3));
@@ -696,10 +737,7 @@ function init3D(THREE){
 
   const earthTex = buildEarthDataTex();
   earthMat = new T.ShaderMaterial({
-    uniforms: {
-      uData: { value: earthTex },
-      uSunDir: { value: sunDir }
-    },
+    uniforms: { uData: { value: earthTex }, uSunDir: { value: sunDir } },
     vertexShader: `
       varying vec2 vUv;
       varying vec3 vWorldN;
@@ -737,40 +775,36 @@ function init3D(THREE){
         float day = smoothstep(-0.18, 0.34, NdotL);
         float twi = exp(-pow((NdotL + 0.03) * 4.8, 2.0));
 
-        // Infinite-resolution procedural micro-detail
-        float microLand = fbm3(vWorldPos * 38.0);
-        float microSea  = noise3(vWorldPos * 180.0);
+        float microLand = fbm3(vWorldPos * 36.0);
+        float microSea  = noise3(vWorldPos * 160.0);
 
-        // Ocean colors + coastal shelf + sun/moon shimmer
-        vec3 oceanNight = vec3(0.011, 0.024, 0.056) + vec3(0.004, 0.009, 0.018) * microSea;
+        vec3 oceanNight = vec3(0.014, 0.030, 0.068) + vec3(0.004, 0.009, 0.016) * microSea;
         vec3 oceanDay   = vec3(0.038, 0.110, 0.235) + vec3(0.018, 0.045, 0.085) * elev;
         vec3 ocean = mix(oceanNight, oceanDay, day);
-        ocean += vec3(0.18, 0.10, 0.05) * twi * 0.42;
+        ocean += vec3(0.18, 0.10, 0.05) * twi * 0.40;
         vec3 H = normalize(L + V);
         float spec = pow(max(dot(N, H), 0.0), 46.0) * smoothstep(-0.14, 0.22, NdotL);
-        ocean += vec3(1.0, 0.72, 0.44) * spec * (0.36 + 0.14 * microSea);
+        ocean += vec3(1.0, 0.72, 0.44) * spec * (0.34 + 0.12 * microSea);
 
-        // Land colors + crisp procedural terrain relief + coastline
         float relief = elev * 0.55 + microLand * 0.45;
-        vec3 landNight = vec3(0.022, 0.038, 0.078) + vec3(0.014, 0.022, 0.036) * relief;
-        vec3 landDay   = vec3(0.078, 0.132, 0.225) + vec3(0.048, 0.062, 0.082) * relief;
+        vec3 landNight = vec3(0.036, 0.056, 0.105) + vec3(0.014, 0.022, 0.036) * relief;
+        vec3 landDay   = vec3(0.088, 0.142, 0.235) + vec3(0.048, 0.062, 0.082) * relief;
         vec3 ground = mix(landNight, landDay, day);
-        ground += vec3(0.24, 0.14, 0.07) * twi * 0.36;
+        ground += vec3(0.24, 0.14, 0.07) * twi * 0.34;
 
         vec3 col = mix(ocean, ground, land);
-        col += vec3(0.42, 0.70, 0.96) * coast * mix(0.22, 0.34, day);
+        col += vec3(0.42, 0.70, 0.96) * coast * mix(0.22, 0.32, day);
 
-        // Sparkling high-frequency golden city lights
         float nightMask = 1.0 - smoothstep(-0.14, 0.16, NdotL);
-        float gridA = smoothstep(0.42, 0.85, noise3(vWorldPos * 260.0));
-        float gridB = smoothstep(0.55, 0.92, noise3(vWorldPos * 620.0));
-        float sparkle = mix(0.32, 1.55, gridA * 0.65 + gridB * 0.85);
-        col += vec3(1.0, 0.78, 0.40) * city * nightMask * sparkle * 1.35;
+        float gridA = smoothstep(0.44, 0.86, noise3(vWorldPos * 260.0));
+        float gridB = smoothstep(0.56, 0.92, noise3(vWorldPos * 620.0));
+        float sparkle = mix(0.28, 1.35, gridA * 0.65 + gridB * 0.85);
+        vec3 cityGlow = vec3(1.0, 0.74, 0.36) * min(1.0, city * nightMask * sparkle * 1.15);
+        col += cityGlow;
 
-        // Built-in atmospheric Fresnel aerial perspective
         float fres = pow(1.0 - max(dot(N, V), 0.0), 3.4);
         vec3 rimCol = mix(vec3(0.30, 0.60, 1.0), vec3(1.0, 0.58, 0.34), twi * 0.80 + day * 0.15);
-        col += rimCol * fres * 0.64;
+        col += rimCol * fres * 0.62;
 
         gl_FragColor = vec4(col, 1.0);
       }
@@ -778,7 +812,7 @@ function init3D(THREE){
   });
   S3.add(new T.Mesh(new T.SphereGeometry(1, 96, 64), earthMat));
 
-  // Two-layer infinite-resolution procedural GPU cloud decks (cumulus + cirrus)
+  // Silky domain-warped procedural GPU cloud decks
   const cloudVS = `
     varying vec3 vWorldN;
     varying vec3 vViewDir;
@@ -793,9 +827,7 @@ function init3D(THREE){
   `;
   cloudMat = new T.ShaderMaterial({
     uniforms: { uSunDir: { value: sunDir }, uTime: { value: 0 } },
-    transparent: true,
-    depthWrite: false,
-    vertexShader: cloudVS,
+    transparent: true, depthWrite: false, vertexShader: cloudVS,
     fragmentShader: `
       uniform vec3 uSunDir;
       uniform float uTime;
@@ -804,19 +836,18 @@ function init3D(THREE){
       varying vec3 vLocalPos;
       ${noiseGLSL}
       void main() {
-        vec3 p = vLocalPos * 11.0 + vec3(uTime * 0.012, 0.0, uTime * 0.004);
-        float n = fbm3(p);
-        float c = smoothstep(0.47, 0.78, n);
+        vec3 p = vLocalPos * 5.8 + vec3(uTime * 0.008, 0.0, uTime * 0.003);
+        float c = smoothstep(0.52, 0.86, fbm3(p));
         if (c < 0.01) discard;
         vec3 N = normalize(vWorldN);
         vec3 V = normalize(vViewDir);
         float NdotL = dot(N, normalize(uSunDir));
         float day = smoothstep(-0.22, 0.28, NdotL);
         float twi = exp(-pow((NdotL + 0.02) * 4.8, 2.0));
-        vec3 col = mix(vec3(0.22, 0.32, 0.50), vec3(0.90, 0.94, 1.0), day);
-        col = mix(col, vec3(1.0, 0.68, 0.44), twi * 0.74);
+        vec3 col = mix(vec3(0.24, 0.36, 0.56), vec3(0.90, 0.94, 1.0), day);
+        col = mix(col, vec3(1.0, 0.68, 0.44), twi * 0.72);
         float edgeFade = smoothstep(0.04, 0.30, max(dot(N, V), 0.0));
-        gl_FragColor = vec4(col, c * edgeFade * 0.44);
+        gl_FragColor = vec4(col, c * edgeFade * 0.26);
       }
     `
   });
@@ -825,9 +856,7 @@ function init3D(THREE){
 
   cirrusMat = new T.ShaderMaterial({
     uniforms: { uSunDir: { value: sunDir }, uTime: { value: 0 } },
-    transparent: true,
-    depthWrite: false,
-    vertexShader: cloudVS,
+    transparent: true, depthWrite: false, vertexShader: cloudVS,
     fragmentShader: `
       uniform vec3 uSunDir;
       uniform float uTime;
@@ -836,49 +865,38 @@ function init3D(THREE){
       varying vec3 vLocalPos;
       ${noiseGLSL}
       void main() {
-        vec3 p = vLocalPos * vec3(18.0, 28.0, 18.0) + vec3(uTime * 0.022, 0.0, -uTime * 0.006);
-        float n = 0.65 * noise3(p) + 0.35 * noise3(p * 2.15 + vec3(4.2));
-        float c = smoothstep(0.56, 0.86, n);
+        vec3 p = vLocalPos * vec3(8.5, 14.0, 8.5) + vec3(uTime * 0.014, 0.0, -uTime * 0.004);
+        float c = smoothstep(0.58, 0.90, fbm3(p));
         if (c < 0.01) discard;
         vec3 N = normalize(vWorldN);
         vec3 V = normalize(vViewDir);
         float NdotL = dot(N, normalize(uSunDir));
         float day = smoothstep(-0.22, 0.28, NdotL);
         float twi = exp(-pow((NdotL + 0.02) * 4.8, 2.0));
-        vec3 col = mix(vec3(0.32, 0.44, 0.66), vec3(0.96, 0.98, 1.0), day);
-        col = mix(col, vec3(1.0, 0.74, 0.52), twi * 0.78);
+        vec3 col = mix(vec3(0.32, 0.46, 0.68), vec3(0.96, 0.98, 1.0), day);
+        col = mix(col, vec3(1.0, 0.74, 0.52), twi * 0.76);
         float edgeFade = smoothstep(0.05, 0.32, max(dot(N, V), 0.0));
-        gl_FragColor = vec4(col, c * edgeFade * 0.24);
+        gl_FragColor = vec4(col, c * edgeFade * 0.16);
       }
     `
   });
   cirrusMesh = new T.Mesh(new T.SphereGeometry(1.009, 48, 36), cirrusMat);
   S3.add(cirrusMesh);
 
-  // Outer Atmospheric Limb Halo
   atmoMat = new T.ShaderMaterial({
     uniforms: { uSunDir: { value: sunDir } },
-    side: T.BackSide,
-    blending: T.AdditiveBlending,
-    transparent: true,
-    depthWrite: false,
+    side: T.BackSide, blending: T.AdditiveBlending, transparent: true, depthWrite: false,
     vertexShader: `
-      varying vec3 vN;
-      varying vec3 vP;
-      varying vec3 vWorldN;
+      varying vec3 vN; varying vec3 vP; varying vec3 vWorldN;
       void main() {
         vN = normalize(normalMatrix * normal);
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        vP = mv.xyz;
-        vWorldN = normalize(mat3(modelMatrix) * normal);
+        vP = mv.xyz; vWorldN = normalize(mat3(modelMatrix) * normal);
         gl_Position = projectionMatrix * mv;
       }
     `,
     fragmentShader: `
-      uniform vec3 uSunDir;
-      varying vec3 vN;
-      varying vec3 vP;
-      varying vec3 vWorldN;
+      uniform vec3 uSunDir; varying vec3 vN; varying vec3 vP; varying vec3 vWorldN;
       void main() {
         float f = dot(normalize(-vP), -vN);
         float i = pow(clamp(1.0 - f, 0.0, 1.0), 2.4) * smoothstep(0.0, 0.36, f);
@@ -891,7 +909,6 @@ function init3D(THREE){
   });
   S3.add(new T.Mesh(new T.SphereGeometry(1.055, 64, 48), atmoMat));
 
-  // Lighting for the 3D aircraft
   S3.add(new T.AmbientLight(0x8ea9d8, 0.75));
   const keyLight = new T.DirectionalLight(0xffdfb8, 1.85);
   keyLight.position.copy(sunDir).multiplyScalar(10);
@@ -900,7 +917,6 @@ function init3D(THREE){
   rimLight.position.set(4, -3, -5);
   S3.add(rimLight);
 
-  // City beacon sprites
   const gt = glowTex();
   const spr = (ll, col, s) => {
     const m = new T.Sprite(new T.SpriteMaterial({ map:gt, color:col, blending:T.AdditiveBlending, depthWrite:false, transparent:true, sizeAttenuation:false }));
@@ -909,20 +925,18 @@ function init3D(THREE){
     S3.add(m);
     return m;
   };
-  Object.values(CITIES).forEach(c => spr(c[1], 0xffd08a, .013));
-  homeSpr = spr(HOME.at, 0xffffff, .022);
-  destSpr = spr([0,0], 0x8fd0ff, .030); destSpr.visible = false;
+  Object.values(CITIES).forEach(c => spr(c[1], 0xffd08a, .012));
+  homeSpr = spr(HOME.at, 0xffffff, .020);
+  destSpr = spr([0,0], 0x8fd0ff, .028); destSpr.visible = false;
   destRing = new T.Mesh(
     new T.RingGeometry(.88, 1, 48),
     new T.MeshBasicMaterial({ color:0x8fd0ff, transparent:true, opacity:.65, side:T.DoubleSide, depthWrite:false, blending:T.AdditiveBlending })
   );
   destRing.visible = false; S3.add(destRing);
 
-  // Route arc group (built once per route, progress driven by shader uniform)
   fullArcGroup = new T.Group();
   S3.add(fullArcGroup);
 
-  // Sculpted 3D Jetliner + Twin Contrails
   planeObj = makePlane();
   planeObj.visible = false;
   S3.add(planeObj);
@@ -933,8 +947,7 @@ function init3D(THREE){
     geo.setAttribute('position', new T.BufferAttribute(arr, 3));
     const mat = new T.LineBasicMaterial({ color:0xdcf0ff, transparent:true, opacity:.42, blending:T.AdditiveBlending, depthWrite:false });
     const line = new T.Line(geo, mat);
-    line.frustumCulled = false;
-    line.visible = false;
+    line.frustumCulled = false; line.visible = false;
     S3.add(line);
     return { line, arr };
   };
@@ -972,60 +985,45 @@ function syncRoute(){
   }
   const curve = new T.CatmullRomCurve3(pts);
 
-  const mkArcMat = (rad, isGlow) => new T.ShaderMaterial({
-    uniforms: {
-      uProgress: { value: 0 },
-      uPlanMode: { value: 1 }
-    },
-    transparent: true,
-    depthWrite: false,
+  const mkArcMat = (isGlow) => new T.ShaderMaterial({
+    uniforms: { uProgress: { value: 0 }, uPlanMode: { value: 1 } },
+    transparent: true, depthWrite: false,
     blending: isGlow ? T.AdditiveBlending : T.NormalBlending,
-    vertexShader: `
-      varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
+    vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
     fragmentShader: isGlow ? `
-      uniform float uProgress;
-      uniform float uPlanMode;
-      varying vec2 vUv;
+      uniform float uProgress; uniform float uPlanMode; varying vec2 vUv;
       void main() {
-        if (uPlanMode > 0.5) {
-          gl_FragColor = vec4(0.56, 0.82, 1.0, 0.14);
-        } else {
+        if (uPlanMode > 0.5) { gl_FragColor = vec4(0.56, 0.82, 1.0, 0.14); }
+        else {
           float done = 1.0 - smoothstep(uProgress - 0.015, uProgress + 0.004, vUv.x);
           float head = exp(-pow((vUv.x - uProgress) * 32.0, 2.0));
-          float a = done * 0.11 + head * 0.24;
+          float a = done * 0.14 + head * 0.28;
           if (a < 0.005) discard;
           gl_FragColor = vec4(0.62, 0.86, 1.0, a);
         }
       }
     ` : `
-      uniform float uProgress;
-      uniform float uPlanMode;
-      varying vec2 vUv;
+      uniform float uProgress; uniform float uPlanMode; varying vec2 vUv;
       void main() {
         if (uPlanMode > 0.5) {
           float dash = step(0.45, fract(vUv.x * 46.0));
-          gl_FragColor = vec4(0.82, 0.90, 0.98, 0.52 * dash + 0.12);
+          gl_FragColor = vec4(0.82, 0.90, 0.98, 0.56 * dash + 0.12);
         } else {
           float done = 1.0 - smoothstep(uProgress - 0.01, uProgress + 0.002, vUv.x);
           float head = exp(-pow((vUv.x - uProgress) * 45.0, 2.0));
           float dash = step(0.5, fract(vUv.x * 46.0));
           vec3 col = mix(vec3(0.56, 0.82, 1.0), vec3(0.95, 0.98, 1.0), head);
-          float a = mix(0.18 * dash + 0.04, 0.95, done);
+          float a = mix(0.22 * dash + 0.05, 0.96, done);
           gl_FragColor = vec4(col, a);
         }
       }
     `
   });
 
-  routeCoreMat = mkArcMat(.00034, false);
-  routeGlowMat = mkArcMat(.00095, true);
-  fullArcGroup.add(new T.Mesh(new T.TubeGeometry(curve, 110, .00034, 6, false), routeCoreMat));
-  fullArcGroup.add(new T.Mesh(new T.TubeGeometry(curve, 110, .00095, 6, false), routeGlowMat));
+  routeCoreMat = mkArcMat(false);
+  routeGlowMat = mkArcMat(true);
+  fullArcGroup.add(new T.Mesh(new T.TubeGeometry(curve, 110, .00075, 6, false), routeCoreMat));
+  fullArcGroup.add(new T.Mesh(new T.TubeGeometry(curve, 110, .0022, 6, false), routeGlowMat));
 
   llToUnit(scene.route.to[0], scene.route.to[1], destSpr.position).multiplyScalar(1.0015);
   destRing.position.copy(destSpr.position);
@@ -1035,24 +1033,21 @@ function syncRoute(){
 }
 
 function posAt(t, h, out){
-  if (t <= 1) {
-    return slerpRoute(scene.curve, t, 1 + routeAlt(t), out);
-  }
+  if (t <= 1) return slerpRoute(scene.curve, t, 1 + routeAlt(t), out);
   const [lo, la] = scene.route.to, rad = 1.6;
   const lon = lo + rad * Math.cos(h) / Math.cos(la * DEG);
   const lat = la + rad * Math.sin(h);
   return llToUnit(lon, lat, out).multiplyScalar(1.010);
 }
 
-/* ---------- Camera Aiming (Cruise, Wing, Airspace, Plan, Result) ---------- */
-let tgtView = 0;
+/* ---------- Camera Aiming (Plan, Airspace, World, Result) ---------- */
+let tgtViewX = 0, tgtViewY = 0;
 function aim(snap){
-  const wide = innerWidth > 900;
   if (scene.mode === 'plan') {
     let lon, lat;
     if (scene.route) {
       const m = slerpRoute(scene.curve, 0.5, 1, _vTmp);
-      lat = 90 - Math.acos(Math.max(-1, Math.min(1, m.y))) / DEG - 8;
+      lat = 90 - Math.acos(Math.max(-1, Math.min(1, m.y))) / DEG - 6;
       lon = Math.atan2(m.z, -m.x) / DEG - 180;
     } else {
       lon = HOME.at[0] - 8 + 26 * Math.sin(spin / 26);
@@ -1063,33 +1058,42 @@ function aim(snap){
     llToUnit(lon, lat, _vTgtPos).multiplyScalar(3.25);
     _vTgtLook.set(0, 0, 0);
     _vTgtUp.set(0, 1, 0);
-    tgtView = innerWidth > 1200 ? -.22 : wide ? -.17 : 0;
-  } else if (scene.mode === 'timer' && scene.curve) {
-    posAt(scene.t, scene.hold, _vP);
-    if (scene.t < 1) posAt(scene.t + 0.012, scene.hold, _vQ);
-    else posAt(scene.t, scene.hold + 0.12, _vQ);
-    _vU.copy(_vP).normalize();
-    _vF.copy(_vQ).sub(_vP);
-    _vF.addScaledVector(_vU, -_vF.dot(_vU)).normalize();
-    _vRt.crossVectors(_vU, _vF).normalize(); // +Rt is Port
-
-    if (scene.camMode === 'wing') {
-      // Starboard passenger window view looking out over the right wing, engine & emerald wingtip light (clear of left HUD)
-      _vTgtPos.copy(_vP).addScaledVector(_vRt, -0.0032).addScaledVector(_vU, 0.0024).addScaledVector(_vF, -0.0042);
-      _vTgtLook.copy(_vP).addScaledVector(_vRt, -0.095).addScaledVector(_vF, 0.045).addScaledVector(_vU, -0.009);
-      _vTgtUp.copy(_vU);
-    } else if (scene.camMode === 'airspace') {
-      // Elevated oblique 3D orbital view
-      _vTgtPos.copy(_vP).addScaledVector(_vF, -0.22).addScaledVector(_vRt, -0.14).addScaledVector(_vU, 0.25);
-      _vTgtLook.copy(_vP).addScaledVector(_vF, 0.16).addScaledVector(_vU, -0.04);
-      _vTgtUp.copy(_vU);
+    if (innerWidth > 960) {
+      const dockW = Math.min(440, Math.max(360, innerWidth * 0.34));
+      tgtViewX = -(dockW / innerWidth) * 0.52;
     } else {
-      // Default Cruise: sweeping 3/4 port-aft chase camera with curved twilight horizon & starry sky above
-      _vTgtPos.copy(_vP).addScaledVector(_vF, -0.13).addScaledVector(_vRt, 0.032).addScaledVector(_vU, 0.042);
-      _vTgtLook.copy(_vP).addScaledVector(_vF, 0.28).addScaledVector(_vU, 0.002);
-      _vTgtUp.copy(_vU);
+      tgtViewX = 0;
     }
-    tgtView = 0;
+    tgtViewY = 0;
+  } else if (scene.mode === 'timer' && scene.curve) {
+    if (scene.camMode === 'world') {
+      // Full globe view centered on the midpoint of the path to the destination
+      const m = slerpRoute(scene.curve, 0.5, 1, _vTmp);
+      let lat = 90 - Math.acos(Math.max(-1, Math.min(1, m.y))) / DEG - 6;
+      let lon = Math.atan2(m.z, -m.x) / DEG - 180;
+      lon += dragYaw;
+      lat = Math.max(-55, Math.min(72, lat + dragPitch));
+      const dist = Math.max(2.05, Math.min(2.75, 1.75 + scene.curve.omega * 1.45));
+      llToUnit(lon, lat, _vTgtPos).multiplyScalar(dist);
+      _vTgtLook.set(0, 0, 0);
+      _vTgtUp.set(0, 1, 0);
+      tgtViewX = 0;
+      tgtViewY = -0.06;
+    } else {
+      // Airspace view: crisp oblique 3D airspace tracking view
+      posAt(scene.t, scene.hold, _vP);
+      if (scene.t < 1) posAt(scene.t + 0.012, scene.hold, _vQ);
+      else posAt(scene.t, scene.hold + 0.12, _vQ);
+      _vU.copy(_vP).normalize();
+      _vF.copy(_vQ).sub(_vP);
+      _vF.addScaledVector(_vU, -_vF.dot(_vU)).normalize();
+      _vRt.crossVectors(_vU, _vF).normalize();
+      _vTgtPos.copy(_vP).addScaledVector(_vF, -0.24).addScaledVector(_vRt, -0.08).addScaledVector(_vU, 0.24);
+      _vTgtLook.copy(_vP).addScaledVector(_vF, 0.14).addScaledVector(_vU, -0.02);
+      _vTgtUp.copy(_vU);
+      tgtViewX = 0;
+      tgtViewY = 0;
+    }
   } else if (scene.route) {
     llToUnit(scene.route.to[0], scene.route.to[1], _vP);
     _vU.copy(_vP).normalize();
@@ -1100,10 +1104,12 @@ function aim(snap){
     _vTgtPos.copy(_vP).addScaledVector(_vU, .48).addScaledVector(_vF, .38).addScaledVector(_vRt, .16);
     _vTgtLook.copy(_vP).addScaledVector(_vF, .16);
     _vTgtUp.copy(_vU);
-    tgtView = 0;
+    tgtViewX = 0;
+    tgtViewY = 0;
   }
   if (snap) {
-    camPos.copy(_vTgtPos); camLook.copy(_vTgtLook); camUp.copy(_vTgtUp); viewX = tgtView;
+    camPos.copy(_vTgtPos); camLook.copy(_vTgtLook); camUp.copy(_vTgtUp);
+    viewX = tgtViewX; viewY = tgtViewY;
   }
 }
 
@@ -1114,11 +1120,19 @@ function placeLabel(el, ll, text, ok){
   _vTmp2.copy(cam3.position).sub(_vTmp);
   if (_vTmp2.dot(_vTmp) <= 0) { if (!el.hidden) { el.hidden = true; el.style.display = 'none'; } return; }
   _vTmp.project(cam3);
-  if (_vTmp.z > 1 || Math.abs(_vTmp.x) > 1.08 || Math.abs(_vTmp.y) > 1.08) {
+  if (_vTmp.z > 1 || Math.abs(_vTmp.x) > 1.06 || Math.abs(_vTmp.y) > 1.06) {
     if (!el.hidden) { el.hidden = true; el.style.display = 'none'; } return;
   }
   const px = (_vTmp.x * .5 + .5) * innerWidth + 10;
   const py = (-_vTmp.y * .5 + .5) * innerHeight - 9;
+  if (scene.mode === 'timer') {
+    if (py < innerHeight * 0.27 && px > innerWidth * 0.30 && px < innerWidth * 0.70) {
+      if (!el.hidden) { el.hidden = true; el.style.display = 'none'; } return;
+    }
+    if (px < 330 && py < 230) {
+      if (!el.hidden) { el.hidden = true; el.style.display = 'none'; } return;
+    }
+  }
   if (el.hidden) { el.hidden = false; el.style.display = ''; }
   if (el.textContent !== text) el.textContent = text;
   const prev = labelCache.get(el);
@@ -1133,7 +1147,6 @@ function draw(now){
   lastT = now;
   if (!R) return;
 
-  // Rolling FPS & adaptive DPR (steps down to 1.0 if frame time > 22ms)
   fpsFrames++; fpsSum += dt;
   if (fpsSum >= 0.5) {
     fpsNow = +(fpsFrames / fpsSum).toFixed(1);
@@ -1171,23 +1184,31 @@ function draw(now){
   camPos.copy(_vDir.multiplyScalar(r0 + (r1 - r0) * k));
   camLook.lerp(_vTgtLook, k);
   camUp.lerp(_vTgtUp, k).normalize();
-  viewX += (tgtView - viewX) * k;
+  viewX += (tgtViewX - viewX) * k;
+  viewY += (tgtViewY - viewY) * k;
 
   cam3.position.copy(camPos);
   cam3.up.copy(camUp);
   cam3.lookAt(camLook);
 
-  if (Math.abs(viewX - lastViewX) > 0.0005) {
-    lastViewX = viewX;
-    if (Math.abs(viewX) > 0.001) cam3.setViewOffset(innerWidth, innerHeight, viewX * innerWidth, 0, innerWidth, innerHeight);
-    else cam3.clearViewOffset();
+  if (Math.abs(viewX - lastViewX) > 0.0005 || Math.abs(viewY - lastViewY) > 0.0005) {
+    lastViewX = viewX; lastViewY = viewY;
+    if (Math.abs(viewX) > 0.001 || Math.abs(viewY) > 0.001) {
+      cam3.setViewOffset(innerWidth, innerHeight, viewX * innerWidth, viewY * innerHeight, innerWidth, innerHeight);
+    } else {
+      cam3.clearViewOffset();
+    }
   }
 
   const showPlane = scene.mode === 'timer' && scene.curve;
   planeObj.visible = !!showPlane;
-  contrailL.visible = contrailR.visible = !!showPlane;
+  contrailL.visible = contrailR.visible = !!showPlane && scene.camMode === 'airspace';
 
   if (showPlane) {
+    const tgtScale = scene.camMode === 'world' ? 0.030 : 0.022;
+    curPlaneScale += (tgtScale - curPlaneScale) * k;
+    planeObj.scale.setScalar(curPlaneScale);
+
     posAt(scene.t, scene.hold, _vP);
     if (scene.t < 1) posAt(scene.t + 0.002, scene.hold, _vQ);
     else posAt(scene.t, scene.hold + 0.02, _vQ);
@@ -1200,7 +1221,6 @@ function draw(now){
     _m4.makeBasis(_vRt, _vU, _vF);
     planeObj.quaternion.setFromRotationMatrix(_m4);
 
-    // Subtle pitch (climb/descent) + gentle cruise sway or holding bank
     if (scene.t >= 1) planeObj.rotateZ(0.28);
     else if (scene.t < 0.08) planeObj.rotateX(-0.08 * (1 - scene.t / 0.08));
     else if (scene.t > 0.88) planeObj.rotateX(0.06 * ((scene.t - 0.88) / 0.12));
@@ -1212,8 +1232,7 @@ function draw(now){
     const strobe = !RM.matches && ((now % 1800) < 45 || ((now % 1800) > 140 && (now % 1800) < 185));
     strobeSpr.scale.setScalar(strobe ? .32 : .001);
 
-    // Update twin engine contrails in-place
-    const eOffR = 0.0031, eOffU = -0.0005, eOffB = -0.0010;
+    const eOffR = 0.0044, eOffU = -0.0007, eOffB = -0.0014;
     if (!trailSeeded) {
       trailSeeded = true;
       for (let i = 0; i < TRAIL_N; i++) {
@@ -1245,20 +1264,19 @@ function draw(now){
 
   if (destRing.visible) {
     const p = RM.matches ? .5 : (now / 1600) % 1;
-    const rs = scene.mode === 'plan' ? 1 : .38;
+    const rs = (scene.mode === 'plan' || scene.camMode === 'world') ? 1 : .42;
     destRing.scale.setScalar((.012 + p * .036) * rs);
     destRing.material.opacity = .72 * (1 - p);
   }
 
   R.render(S3, cam3);
-  const showLbls = scene.mode === 'plan' || (scene.mode === 'timer' && scene.camMode === 'airspace');
+  const showLbls = scene.mode === 'plan' || scene.mode === 'timer';
   placeLabel(dom.lHome, HOME.at, HOME.city, showLbls);
-  placeLabel(dom.lDest, scene.route && scene.route.to, scene.route && scene.route.city, showLbls && !(scene.mode === 'timer' && scene.t >= 1));
+  placeLabel(dom.lDest, scene.route && scene.route.to, scene.route && scene.route.city, showLbls && !(scene.mode === 'timer' && scene.t >= 1 && scene.camMode === 'airspace'));
 }
 
-// Interactive plan-mode globe drag
 stage.addEventListener('pointerdown', e => {
-  if (scene.mode !== 'plan') return;
+  if (scene.mode !== 'plan' && !(scene.mode === 'timer' && scene.camMode === 'world')) return;
   dragging = true; dragX = e.clientX; dragY = e.clientY;
   stage.classList.add('grabbing');
   stage.setPointerCapture(e.pointerId);
@@ -1291,7 +1309,6 @@ document.addEventListener('visibilitychange', () => {
 
 import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').then(init3D).catch(() => {});
 
-/* ---------- debug/telemetry hook ---------- */
 window.__flightDebug = {
   get rendererInfo(){ return R ? R.info : null; },
   get cameraMode(){ return scene.camMode; },
@@ -1306,6 +1323,16 @@ window.__flightDebug = {
 let pick = null, guess = 15;
 const chores = () => [...BASE.filter(([n])=>!db.hidden.includes(n)).map(([n,,g])=>({n,g})), ...db.custom.map(n=>({n,g:15}))];
 const past = n => db.log.filter(e=>e.name===n);
+function setTab(which){
+  const isDep = which === 'dep';
+  $('#tab-dep').setAttribute('aria-selected', String(isDep));
+  $('#tab-log').setAttribute('aria-selected', String(!isDep));
+  $('#panel-dep').classList.toggle('on', isDep);
+  $('#panel-log').classList.toggle('on', !isDep);
+}
+$('#tab-dep').onclick = () => setTab('dep');
+$('#tab-log').onclick = () => setTab('log');
+
 function renderDep(){
   $('#dep').innerHTML = chores().map((c,k)=>{ const f = flightOf(c.n), p = past(c.n);
     const last = p.length ? `<small>${Math.round(p[p.length-1].actual/60)||'<1'} min last time</small>` : '';
@@ -1313,21 +1340,23 @@ function renderDep(){
   }).join('') + (db.hidden.length ? `<li><button type="button" class="link" id="restore">Bring back ${db.hidden.length} hidden flight${db.hidden.length>1?'s':''}</button></li>` : '');
 }
 function choose(c){
+  setTab('dep');
   pick = c; const p = past(c.n), f = flightOf(c.n);
   guess = p.length ? Math.round(p[p.length-1].guess/60) : c.g;
   dragYaw = 0; dragPitch = 0;
   scene.route = { from:HOME.at, to:f.to, city:f.city };
   scene.curve = makeRouteCurve(HOME.at, f.to);
   renderDep(); $('#sched').hidden = false; $('#s-name').textContent = c.n; $('#s-city').textContent = f.city;
+  $('#s-route').textContent = `${HOME.iata} → ${f.iata}`;
   if (p.length) { const g = p.reduce((a,e)=>a+e.guess,0)/p.length, a = p.reduce((a,e)=>a+e.actual,0)/p.length;
     $('#s-hint').textContent = `Last time${p.length>1?'s, on average':''}: scheduled ${mins(g)}, landed after ${mins(a)}.`; }
   else $('#s-hint').textContent = 'Go with your gut, even if it feels like a long-haul.';
   renderGuess();
-  if (innerWidth <= 1200) $('#sched').scrollIntoView({behavior: RM.matches ? 'auto' : 'smooth', block:'start'});
+  if (innerWidth <= 960) $('#sched').scrollIntoView({behavior: RM.matches ? 'auto' : 'smooth', block:'nearest'});
 }
 function renderGuess(){
   $('#mins').textContent = guess;
-  $('#presets').innerHTML = [5,10,15,20,30,45,60].map(m=>`<button type="button" class="chip num" data-m="${m}" aria-pressed="${m===guess}">${m} min</button>`).join('');
+  $('#presets').innerHTML = [5,10,15,20,30,45,60].map(m=>`<button type="button" class="chip num" data-m="${m}" aria-pressed="${m===guess}">${m}m</button>`).join('');
 }
 const setGuess = m => { guess = Math.min(240, Math.max(1, m)); renderGuess(); };
 let toastT = 0, undoFn = null;
@@ -1360,6 +1389,7 @@ $('#today').addEventListener('click', e => {
 });
 function renderLog(){
   const today = db.log.filter(e=>dayKey(e.at)===dayKey(Date.now()));
+  dom.logBadge.textContent = today.length;
   const max = Math.max(1, ...today.map(e=>Math.max(e.guess,e.actual)));
   let h;
   if (!today.length) h = `<p class="big-n num">0 flights</p><p class="big-l">Nothing logged yet. The first takeoff is the hard part, and it's usually the shortest flight.</p>`;
@@ -1388,7 +1418,6 @@ function show(id){
   document.body.classList.toggle('planning', id==='plan');
   document.body.classList.toggle('flying', id==='timer');
   if (id==='timer') wakeUi();
-  $('#logcard').hidden = id !== 'plan';
   dom.dragHint.hidden = id !== 'plan';
   scene.mode = id === 'plan' ? 'plan' : id;
 }
@@ -1416,6 +1445,7 @@ function enterTimer(){
   scene.route = { from:HOME.at, to:f.to, city:f.city };
   scene.curve = makeRouteCurve(HOME.at, f.to);
   scene.t = 0; trailSeeded = false;
+  dragYaw = 0; dragPitch = 0;
   $('#t-code').textContent = f.code; $('#t-name').textContent = r.name; $('#t-from').textContent = HOME.city; $('#t-to').textContent = f.city; $('#t-sched').textContent = `${Math.round(r.guess/60)} min`;
   lastBand = ''; lastSec = -1; chimed = elapsed() >= r.guess;
   show('timer'); setPaused(!!r.pausedAt, true);
@@ -1482,7 +1512,8 @@ $('#sh-save').onclick = () => { sheet.classList.remove('on'); finish(); };
 $('#sh-drop').onclick = () => { sheet.classList.remove('on'); db.run = null; save(); leaveTimer(); toPlan(); };
 $('#sh-keep').onclick = closeSheet;
 $('#next').onclick = toPlan; $('#rest').onclick = toPlan;
-$('#cam-btn').onclick = cycleCamMode;
+dom.vAir.onclick = () => setCamMode('airspace');
+dom.vWorld.onclick = () => setCamMode('world');
 const fsToggle = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{}); } catch(e){} };
 $('#fs').onclick = fsToggle;
 document.addEventListener('fullscreenchange', () => { $('#fs').setAttribute('aria-label', document.fullscreenElement ? 'Exit full screen' : 'Full screen'); });
