@@ -98,25 +98,44 @@ kbd{font:500 12px var(--ui);padding:2px 6px;border-radius:6px;box-shadow:0 0 0 1
 .insight b{color:var(--ink);font-weight:500}
 .foot{color:var(--ink-3);font-size:13px;margin:0}
 
-/* timer */
-#timer{flex-direction:column;justify-content:space-between;padding:clamp(18px,3vh,36px) max(3vw,20px)}
-.hud-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+/* timer: the scene is the picture; the clock sits in the sky, everything else hugs the edges */
+#globe{left:-50vw;top:-30vh;width:200vw;height:160vh;transform-origin:50% 62%;transition:transform 1.8s cubic-bezier(.2,0,0,1)}
+body.flying #globe{transform:perspective(1000px) rotateX(52deg)}
+#fog{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease-out;
+  background:radial-gradient(120% 30% at 50% 38%,rgba(120,180,255,.10),rgba(120,180,255,0) 70%),linear-gradient(#03060d 0%,#050a16 24%,rgba(5,10,22,0) 42%),linear-gradient(0deg,rgba(3,6,13,.55),rgba(3,6,13,0) 22%)}
+body.flying #fog{opacity:1}
+#timer{display:none;position:fixed;inset:0;padding:clamp(20px,3vw,40px)}
+#timer.on{display:block}
+.sky{position:absolute;left:50%;top:clamp(36px,9vh,110px);translate:-50% 0;text-align:center;display:grid;justify-items:center;gap:6px}
+.clock{font:200 clamp(72px,9vw,150px)/.9 var(--ui);letter-spacing:-.045em;margin:0;text-shadow:0 0 40px rgba(143,208,255,.18)}
+.sub{color:var(--ink-2);font-size:clamp(14px,1vw,16px)}
+.side{transition:opacity .6s ease-out}
+.idle .side{opacity:0}
+.idle .side.keep{opacity:.55}
+.s-left{position:absolute;left:clamp(20px,3vw,40px);top:50%;translate:0 -50%;width:min(280px,26vw);display:grid;gap:18px}
 .flt{display:grid;gap:2px}
-.flt .code{font-size:14px}
-.flt b{font:500 clamp(18px,1.6vw,22px)/1.2 var(--ui)}
-.flt span{color:var(--ink-2);font-size:14px}
-.ghosts{display:flex;gap:8px}
-.ghost{height:40px;padding:0 14px;border-radius:10px;border:1px solid transparent;background:oklch(0 0 0 / .35);box-shadow:0 0 0 1px var(--line);font-size:14px;backdrop-filter:blur(8px);transition:background-color .15s ease-out}
-@media (hover:hover){.ghost:hover{background:oklch(0 0 0 / .55)}}
-.hud-bot{display:grid;justify-items:center;text-align:center;gap:8px;text-shadow:0 2px 24px #05080f}
-.msg{font:300 clamp(18px,1.7vw,24px)/1.35 var(--ui);max-width:40ch;min-height:2.7em;margin:0;text-wrap:balance;display:flex;align-items:flex-end}
-.clock{font:200 clamp(84px,11vw,168px)/.9 var(--ui);letter-spacing:-.04em;margin:0}
-.sub{color:var(--ink-2);font-size:clamp(14px,1.1vw,17px)}
-.track{width:min(560px,80vw);height:2px;background:oklch(1 0 0 / .14);border-radius:1px;margin:10px 0 4px;overflow:hidden}
-.track i{display:block;height:100%;width:0;background:var(--accent);transform-origin:left}
-.ctl{display:flex;gap:10px;margin-top:12px}
-.keys{color:var(--ink-3);font-size:12px;margin-top:6px}
-.paused .clock{opacity:.5}
+.flt .code{font-size:13px}
+.flt b{font:500 20px/1.25 var(--ui)}
+.route{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;font-size:13px;color:var(--ink-2)}
+.route .ln{position:relative;height:1px;background:oklch(1 0 0 / .2)}
+.route .ln i{position:absolute;left:0;top:0;height:1px;width:0;background:var(--accent)}
+.route .ln svg{position:absolute;top:-7px;width:14px;height:14px;margin-left:-7px;left:0;color:var(--ink);rotate:90deg}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:0}
+.facts dt{color:var(--ink-3)}.facts dd{margin:0;text-align:end}
+.msg{font:300 17px/1.45 var(--ui);color:var(--ink);margin:0;max-width:26ch;text-wrap:pretty;padding-left:14px;border-left:1px solid oklch(1 0 0 / .18)}
+.s-tr{position:absolute;right:clamp(20px,3vw,40px);top:clamp(20px,3vw,40px);display:flex;gap:6px}
+.icon{width:40px;height:40px;border-radius:12px;border:1px solid transparent;background:oklch(0 0 0 / .3);box-shadow:0 0 0 1px var(--line);display:grid;place-items:center;color:var(--ink-2);transition:background-color .15s ease-out,color .15s ease-out}
+.icon svg{width:18px;height:18px}
+@media (hover:hover){.icon:hover{background:oklch(0 0 0 / .55);color:var(--ink)}}
+.s-br{position:absolute;right:clamp(20px,3vw,40px);bottom:clamp(20px,3vw,40px);display:grid;gap:8px;justify-items:end}
+.s-br .row2{display:flex;gap:8px}
+.keys{color:var(--ink-3);font-size:12px}
+.paused .clock{opacity:.45}
+@media (max-width:760px){
+  .s-left{top:auto;bottom:120px;translate:none;width:auto;right:20px}
+  .s-left .facts,.s-left .msg{display:none}
+  .s-br{left:20px;justify-items:stretch}.s-br .row2 .btn{flex:1}.keys{display:none}
+}
 
 /* result */
 #result{flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:40px max(5vw,20px) clamp(32px,8vh,96px);gap:6px;text-shadow:0 2px 24px #05080f}
@@ -148,6 +167,7 @@ kbd{font:500 12px var(--ui);padding:2px 6px;border-radius:6px;box-shadow:0 0 0 1
 </head>
 <body class="planning">
 <canvas id="globe" aria-hidden="true"></canvas>
+<div id="fog" aria-hidden="true"></div>
 <main>
 <section id="plan" class="screen on" aria-labelledby="plan-h">
   <div>
@@ -185,16 +205,25 @@ kbd{font:500 12px var(--ui);padding:2px 6px;border-radius:6px;box-shadow:0 0 0 1
 </section>
 
 <section id="timer" class="screen" aria-label="Flight in progress">
-  <div class="hud-top">
-    <div class="flt"><span class="code num" id="t-code">RS 120</span><b id="t-name">Dishes</b><span id="t-route">Bucharest to Lisbon</span></div>
-    <div class="ghosts"><button class="ghost" id="fs" type="button">Full screen</button><button class="ghost" id="back" type="button">Stop</button></div>
-  </div>
-  <div class="hud-bot">
-    <p class="msg" id="t-msg" aria-live="polite"></p>
+  <div class="sky">
     <p class="clock num" id="t-clock" role="timer">0:00</p>
-    <div class="track" aria-hidden="true"><i id="t-track"></i></div>
     <div class="sub num" id="t-sub"></div>
-    <div class="ctl">
+  </div>
+  <aside class="side keep s-left">
+    <div class="flt"><span class="code num" id="t-code">RS 120</span><b id="t-name">Dishes</b></div>
+    <div class="route" aria-hidden="true"><span id="t-from">OTP</span><span class="ln"><i id="t-track"></i><svg id="t-pl" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.9 0 1.2 1.6 1.2 3.5V9l8 5v2l-8-2.5V19l2.5 1.8V22L12 21l-3.7 1v-1.2L10.8 19v-5.5L2.8 16v-2l8-5V5.5C10.8 3.6 11.1 2 12 2z"/></svg></span><span id="t-to">LIS</span></div>
+    <dl class="facts num">
+      <dt>Scheduled</dt><dd id="t-sched">20 min</dd>
+      <dt id="t-rem-l">To landing</dt><dd id="t-rem">20:00</dd>
+    </dl>
+    <p class="msg" id="t-msg" aria-live="polite"></p>
+  </aside>
+  <div class="side s-tr">
+    <button class="icon" id="fs" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="icon" id="back" type="button" aria-label="Stop this flight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+  </div>
+  <div class="side s-br">
+    <div class="row2">
       <button class="btn big" id="pause" type="button">Pause</button>
       <button class="btn primary big" id="finish" type="button">Landed</button>
     </div>
@@ -267,97 +296,130 @@ const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 /* ---------- globe ---------- */
 const cv = $('#globe'), ctx = cv.getContext('2d');
 const hasD3 = !!window.d3;
-let W = 0, H = 0, DPR = 1;
-const cam = { lon:-HOME.at[0], lat:-38, scale:300, cx:0, cy:0, tilt:0 };   // live camera
-const want = { lon:-HOME.at[0], lat:-38, scale:300, cx:0, cy:0 };          // where it eases to
-const scene = { mode:'plan', route:null, t:0, hold:0, plane:null, heading:0 };
+let W = 0, H = 0, VW = 0, VH = 0, OX = 0, OY = 0, DPR = 1;           // canvas is oversized so the tilted view never shows an edge
+const cam = { lon:-HOME.at[0], lat:-38, scale:300, cx:0, cy:0, rot:0 };
+const want = { lon:-HOME.at[0], lat:-38, scale:300, cx:0, cy:0, rot:0 };
+const scene = { mode:'plan', route:null, t:0, hold:0, plane:null, heading:-Math.PI/2, fly:0, paused:false };
 const proj = hasD3 ? d3.geoOrthographic().clipAngle(90).precision(.4) : null;
 const path = hasD3 ? d3.geoPath(proj, ctx) : null;
 const grat = hasD3 ? d3.geoGraticule10() : null;
+const clouds = Array.from({length:14}, (_, i) => ({ x:Math.random(), y:Math.random(), r:.6 + Math.random()*.9, a:.06 + Math.random()*.07, top:i < 3 }));
 function size(){
-  DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  VW = innerWidth; VH = innerHeight; W = VW*2; H = VH*1.6; OX = VW*.5; OY = VH*.3;
+  DPR = Math.min(1.25, devicePixelRatio || 1);
   cv.width = W*DPR; cv.height = H*DPR; frame(true);
 }
 function frame(snap){
-  const wide = W > 900;
-  if (scene.mode === 'plan') { want.cx = W > 1200 ? W*.73 : wide ? W*.68 : W/2; want.cy = H*.5; want.scale = Math.min(W*(wide?.3:.6), H*.42); }
-  else if (scene.mode === 'timer') { want.cx = W/2; want.cy = H*.4; want.scale = Math.max(W,H)*.85; }
-  else { want.cx = W/2; want.cy = H*.36; want.scale = Math.max(W,H)*1.1; }
+  const wide = VW > 900;
+  if (scene.mode === 'plan') { want.cx = OX + VW*(VW > 1200 ? .73 : wide ? .68 : .5); want.cy = OY + VH*.5; want.scale = Math.min(VW*(wide?.3:.6), VH*.42); }
+  else if (scene.mode === 'timer') { want.cx = W/2; want.cy = H*.62; want.scale = H*.58; }
+  else { want.cx = OX + VW/2; want.cy = OY + VH*.36; want.scale = Math.max(VW,VH)*1.1; }
   if (snap) Object.assign(cam, want);
 }
 function routeAt(t){ const r = scene.route; return d3.geoInterpolate(r.from, r.to)(Math.max(0, Math.min(1, t))); }
 function planeAt(t, hold){
   if (t <= 1) return routeAt(t);
-  const [lo, la] = scene.route.to, rad = 1.8, a = hold;
+  const [lo, la] = scene.route.to, rad = 4, a = hold;
   return [lo + rad*Math.cos(a)/Math.cos(la*Math.PI/180), la + rad*Math.sin(a)];
+}
+const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+const rotPt = p => { const c = Math.cos(cam.rot), s = Math.sin(cam.rot), x = p[0]-cam.cx, y = p[1]-cam.cy; return [cam.cx + x*c - y*s, cam.cy + x*s + y*c]; };
+function planeShape(){
+  ctx.beginPath();
+  ctx.moveTo(0,-12); ctx.bezierCurveTo(1.6,-12,1.8,-9,1.8,-6); ctx.lineTo(1.8,-2); ctx.lineTo(12,4); ctx.lineTo(12,6.5); ctx.lineTo(1.8,3.5);
+  ctx.lineTo(1.6,9); ctx.lineTo(5,11.5); ctx.lineTo(5,13); ctx.lineTo(0,11.8); ctx.lineTo(-5,13); ctx.lineTo(-5,11.5); ctx.lineTo(-1.6,9);
+  ctx.lineTo(-1.8,3.5); ctx.lineTo(-12,6.5); ctx.lineTo(-12,4); ctx.lineTo(-1.8,-2); ctx.lineTo(-1.8,-6); ctx.bezierCurveTo(-1.8,-9,-1.6,-12,0,-12); ctx.closePath();
+}
+function drawClouds(top, dt){
+  if (scene.fly <= .01) return;
+  const spanX = VW*1.3, spanY = H*.75, x0 = cam.cx - spanX/2, y0 = cam.cy - spanY*.8;
+  for (const c of clouds) {
+    if (c.top !== top) continue;
+    if (!top && !scene.paused && !RM.matches) c.y += dt*(c.top ? .05 : .03);
+    if (c.y > 1) { c.y -= 1; c.x = Math.random(); }
+    const x = x0 + c.x*spanX, y = y0 + c.y*spanY, r = c.r*VH*.28;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(220,232,255,${c.a*scene.fly})`); g.addColorStop(1, 'rgba(220,232,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r*2, r*2);
+  }
 }
 let lastT = performance.now(), spin = 0;
 function draw(now){
   const dt = Math.min(.05, (now - lastT)/1000); lastT = now;
   if (!hasD3) return;
-  // camera target
   if (scene.mode === 'plan') {
+    want.rot = 0;
     if (scene.route) { const m = d3.geoInterpolate(scene.route.from, scene.route.to)(.5); want.lon = -m[0]; want.lat = -m[1] + 6; }
     else if (!RM.matches) { spin += dt*2.2; want.lon = -HOME.at[0] + 25*Math.sin(spin/30); want.lat = -36; }
   } else if (scene.plane) {
-    const ahead = scene.t <= 1 ? routeAt(scene.t + .04) : scene.route.to;
-    want.lon = -(scene.plane[0]*.6 + ahead[0]*.4); want.lat = -(scene.plane[1]*.6 + ahead[1]*.4);
+    want.lon = -scene.plane[0]; want.lat = -scene.plane[1];
+    want.rot = scene.mode === 'timer' ? -scene.heading - Math.PI/2 : 0;
   }
-  const k = RM.matches ? 1 : 1 - Math.pow(.02, dt);
+  const k = RM.matches ? 1 : 1 - Math.pow(.03, dt), kr = RM.matches ? 1 : 1 - Math.pow(.25, dt);
   let dl = want.lon - cam.lon; dl = ((dl + 540) % 360) - 180;
   cam.lon += dl*k; cam.lat += (want.lat - cam.lat)*k; cam.scale += (want.scale - cam.scale)*k;
-  cam.cx += (want.cx - cam.cx)*k; cam.cy += (want.cy - cam.cy)*k;
+  cam.cx += (want.cx - cam.cx)*k; cam.cy += (want.cy - cam.cy)*k; cam.rot += wrapA(want.rot - cam.rot)*kr;
+  scene.fly += ((scene.mode === 'timer' ? 1 : 0) - scene.fly)*(RM.matches ? 1 : 1 - Math.pow(.2, dt));
   proj.rotate([cam.lon, cam.lat]).scale(cam.scale).translate([cam.cx, cam.cy]);
 
   ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,W,H);
-  // atmosphere
-  const r = cam.scale, at = ctx.createRadialGradient(cam.cx, cam.cy, r*.96, cam.cx, cam.cy, r*1.12);
-  at.addColorStop(0,'rgba(143,208,255,.16)'); at.addColorStop(1,'rgba(143,208,255,0)');
-  ctx.fillStyle = at; ctx.beginPath(); ctx.arc(cam.cx, cam.cy, r*1.12, 0, Math.PI*2); ctx.fill();
-  // sphere
-  const sg = ctx.createRadialGradient(cam.cx - r*.3, cam.cy - r*.35, r*.1, cam.cx, cam.cy, r);
-  sg.addColorStop(0,'#0a1324'); sg.addColorStop(1,'#04070f');
+  const r = cam.scale;
+  const at = ctx.createRadialGradient(cam.cx, cam.cy, r*.97, cam.cx, cam.cy, r*1.14);
+  at.addColorStop(0,'rgba(143,208,255,.22)'); at.addColorStop(.35,'rgba(110,170,255,.08)'); at.addColorStop(1,'rgba(143,208,255,0)');
+  ctx.fillStyle = at; ctx.beginPath(); ctx.arc(cam.cx, cam.cy, r*1.14, 0, Math.PI*2); ctx.fill();
+  // world, turned so the flight always heads up the screen
+  ctx.save(); ctx.translate(cam.cx, cam.cy); ctx.rotate(cam.rot); ctx.translate(-cam.cx, -cam.cy);
+  const sg = ctx.createRadialGradient(cam.cx, cam.cy, r*.2, cam.cx, cam.cy, r);
+  sg.addColorStop(0,'#0b1526'); sg.addColorStop(1,'#04070f');
   ctx.beginPath(); path({type:'Sphere'}); ctx.fillStyle = sg; ctx.fill();
-  ctx.strokeStyle = 'rgba(143,208,255,.18)'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.beginPath(); path(grat); ctx.strokeStyle = 'rgba(255,255,255,.045)'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.beginPath(); path(LAND); ctx.fillStyle = '#1c2944'; ctx.fill(); ctx.strokeStyle = 'rgba(170,200,255,.14)'; ctx.lineWidth = .8; ctx.stroke();
-  // city lights
-  const center = [-cam.lon, -cam.lat];
+  ctx.beginPath(); path(grat); ctx.strokeStyle = `rgba(255,255,255,${.045 - scene.fly*.02})`; ctx.lineWidth = 1; ctx.stroke();
+  ctx.beginPath(); path(LAND); ctx.fillStyle = '#1c2944'; ctx.fill(); ctx.strokeStyle = 'rgba(170,200,255,.16)'; ctx.lineWidth = 1; ctx.stroke();
+  const center = [-cam.lon, -cam.lat], labels = [];
   const dot = (ll, rad, col) => { if (d3.geoDistance(ll, center) > 1.5) return null; const p = proj(ll); ctx.beginPath(); ctx.arc(p[0], p[1], rad, 0, Math.PI*2); ctx.fillStyle = col; ctx.fill(); return p; };
-  Object.values(CITIES).forEach(c => dot(c[1], 1.6, 'rgba(255,255,255,.35)'));
-  const hp = dot(HOME.at, 2.6, 'rgba(255,255,255,.9)');
-  ctx.font = '500 12px "Inter Tight", system-ui, sans-serif'; ctx.textBaseline = 'middle';
-  if (hp) { ctx.fillStyle = 'rgba(238,242,248,.75)'; ctx.fillText(HOME.city, hp[0] + 9, hp[1]); }
-  // route
+  const big = 1 + scene.fly*1.4;
+  Object.values(CITIES).forEach(c => dot(c[1], 1.6*big, 'rgba(255,236,200,.4)'));
+  const hp = dot(HOME.at, 2.6*big, 'rgba(255,255,255,.9)'); if (hp) labels.push([hp, HOME.city, 'rgba(238,242,248,.7)']);
+  const pulse = (Math.sin(now/450) + 1)/2;
   if (scene.route) {
-    ctx.beginPath(); path({type:'LineString', coordinates:[scene.route.from, scene.route.to]});
-    ctx.setLineDash([2,6]); ctx.strokeStyle = 'rgba(238,242,248,.35)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);
-    const pulse = (Math.sin(now/400) + 1)/2;
-    const dp = dot(scene.route.to, 3, '#8fd0ff');
+    if (scene.mode !== 'timer' || scene.t < 1) {
+      ctx.beginPath(); path({type:'LineString', coordinates:[scene.t > 0 && scene.mode === 'timer' ? routeAt(scene.t) : scene.route.from, scene.route.to]});
+      ctx.setLineDash([2*big, 7*big]); ctx.strokeStyle = 'rgba(238,242,248,.35)'; ctx.lineWidth = 1.5*big; ctx.stroke(); ctx.setLineDash([]);
+    }
+    const dp = dot(scene.route.to, 3*big, '#8fd0ff');
     if (dp) {
-      ctx.beginPath(); ctx.arc(dp[0], dp[1], 6 + pulse*(RM.matches?0:8), 0, Math.PI*2); ctx.strokeStyle = `rgba(143,208,255,${.5 - pulse*.4})`; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.fillStyle = '#eef2f8'; ctx.fillText(scene.route.city, dp[0] + 12, dp[1]);
+      ctx.beginPath(); ctx.arc(dp[0], dp[1], (6 + pulse*(RM.matches?0:8))*big, 0, Math.PI*2); ctx.strokeStyle = `rgba(143,208,255,${.5 - pulse*.4})`; ctx.lineWidth = 1.5*big; ctx.stroke();
+      if (!(scene.mode === 'timer' && scene.t >= 1)) labels.push([dp, scene.route.city, '#eef2f8']);
     }
     if (scene.mode !== 'plan' && scene.t > 0) {
-      const n = 48, tt = Math.min(1, scene.t), pts = d3.range(n+1).map(i => routeAt(tt*i/n));
+      const n = 64, tt = Math.min(1, scene.t), pts = d3.range(n+1).map(i => routeAt(tt*i/n));
       ctx.beginPath(); path({type:'LineString', coordinates:pts});
-      ctx.strokeStyle = '#8fd0ff'; ctx.lineWidth = 2.5; ctx.shadowColor = 'rgba(143,208,255,.8)'; ctx.shadowBlur = 10; ctx.stroke(); ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(143,208,255,.18)'; ctx.lineWidth = 14*big/1.6; ctx.lineCap = 'round'; ctx.stroke();
+      ctx.strokeStyle = '#a6dcff'; ctx.lineWidth = 2.2*big; ctx.shadowColor = 'rgba(143,208,255,.9)'; ctx.shadowBlur = 14; ctx.stroke(); ctx.shadowBlur = 0;
     }
   }
-  // plane
+  ctx.restore();
+  drawClouds(false, dt);
+  // plane, with its shadow far below and navigation lights
   if (scene.plane && scene.mode === 'timer') {
-    const p = proj(scene.plane), q = proj(planeAt(scene.t + (scene.t < 1 ? .002 : 0), scene.hold + (scene.t >= 1 ? .05 : 0)));
-    if (p && q && (Math.abs(q[0]-p[0]) + Math.abs(q[1]-p[1]) > .01)) scene.heading = Math.atan2(q[1]-p[1], q[0]-p[0]);
-    if (p) {
-      ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(scene.heading + Math.PI/2); const s = 1.25; ctx.scale(s, s);
-      ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 6;
-      ctx.beginPath();
-      ctx.moveTo(0,-12); ctx.bezierCurveTo(1.6,-12,1.8,-9,1.8,-6); ctx.lineTo(1.8,-2); ctx.lineTo(12,4); ctx.lineTo(12,6.5); ctx.lineTo(1.8,3.5);
-      ctx.lineTo(1.6,9); ctx.lineTo(5,11.5); ctx.lineTo(5,13); ctx.lineTo(0,11.8); ctx.lineTo(-5,13); ctx.lineTo(-5,11.5); ctx.lineTo(-1.6,9);
-      ctx.lineTo(-1.8,3.5); ctx.lineTo(-12,6.5); ctx.lineTo(-12,4); ctx.lineTo(-1.8,-2); ctx.lineTo(-1.8,-6); ctx.bezierCurveTo(-1.8,-9,-1.6,-12,0,-12); ctx.closePath();
-      ctx.fillStyle = '#f4f7fb'; ctx.fill(); ctx.restore();
+    const p0 = proj(scene.plane), q0 = proj(planeAt(scene.t + (scene.t < 1 ? .003 : 0), scene.hold + (scene.t >= 1 ? .05 : 0)));
+    if (p0 && q0 && Math.hypot(q0[0]-p0[0], q0[1]-p0[1]) > .02) scene.heading = Math.atan2(q0[1]-p0[1], q0[0]-p0[0]);
+    if (p0) {
+      const p = rotPt(p0), ang = scene.heading + cam.rot + Math.PI/2, s = 3.2*scene.fly + 1;
+      ctx.save(); ctx.translate(p[0] + 60, p[1] + 90); ctx.rotate(ang); ctx.scale(s, s); planeShape();
+      ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.filter = 'blur(3px)'; ctx.fill(); ctx.filter = 'none'; ctx.restore();
+      ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(ang); ctx.scale(s, s); planeShape();
+      const pg = ctx.createLinearGradient(-12, 0, 12, 0); pg.addColorStop(0,'#c9d3e2'); pg.addColorStop(.5,'#ffffff'); pg.addColorStop(1,'#c9d3e2');
+      ctx.fillStyle = pg; ctx.fill();
+      const blink = (now % 1400) < 90;
+      const light = (x, y, col, rr) => { ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI*2); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 8; ctx.fill(); ctx.shadowBlur = 0; };
+      light(-12, 5.2, '#ff4d5e', .9); light(12, 5.2, '#3dff9e', .9);
+      if (blink && !RM.matches) { light(-12, 5.2, '#ffffff', 1.6); light(12, 5.2, '#ffffff', 1.6); }
+      ctx.restore();
     }
   }
+  drawClouds(true, dt);
+  ctx.font = `500 ${Math.round(12*big)}px "Inter Tight", system-ui, sans-serif`; ctx.textBaseline = 'middle';
+  for (const [p, t, col] of labels) { const q = rotPt(p); ctx.fillStyle = col; ctx.fillText(t, q[0] + 10*big, q[1]); }
 }
 function loop(now){ step(); draw(now); requestAnimationFrame(loop); }
 
@@ -443,7 +505,7 @@ const run = () => db.run;
 const elapsed = () => { const r = run(); if (!r) return 0; return ((r.pausedAt || Date.now()) - r.start - r.paused)/1000; };
 function show(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id));
-  document.body.classList.toggle('planning', id==='plan'); $('#logcard').hidden = id !== 'plan';
+  document.body.classList.toggle('planning', id==='plan'); document.body.classList.toggle('flying', id==='timer'); if (id==='timer') wakeUi(); $('#logcard').hidden = id !== 'plan';
   scene.mode = id === 'plan' ? 'plan' : id; frame();
   const el = $('#'+id);
   if (G && !RM.matches) G.fromTo(el.children, {opacity:0,y:10,filter:'blur(4px)'}, {opacity:1,y:0,filter:'blur(0px)',duration:.4,stagger:.1,ease:'power2.out',clearProps:'filter,transform'});
@@ -461,15 +523,16 @@ function step(){
   scene.t = p; scene.hold = p > 1 ? (e - r.guess)/20 : 0; scene.plane = planeAt(p, scene.hold);
   const sec = Math.floor(e); if (sec === lastSec) return; lastSec = sec;
   $('#t-clock').textContent = fmt(e); document.title = `${fmt(e)} · ${r.name}`;
-  $('#t-track').style.width = `${Math.min(100, p*100)}%`;
-  $('#t-sub').textContent = p < 1 ? `Scheduled ${Math.round(r.guess/60)} min · ${fmt(r.guess-e)} to landing` : `${fmt(e-r.guess)} past schedule · holding over ${scene.route.city}`;
+  const pc = `${Math.min(100, p*100)}%`; $('#t-track').style.width = pc; $('#t-pl').style.left = pc;
+  $('#t-sub').textContent = p < 1 ? `${fmt(r.guess-e)} to landing` : `Holding over ${scene.route.city}`;
+  $('#t-rem-l').textContent = p < 1 ? 'To landing' : 'Past schedule'; $('#t-rem').textContent = fmt(Math.abs(r.guess-e));
   const b = band(p); if (b !== lastBand && !(b==='mid' && lastBand==='half')) { lastBand = b; say(MSG[b]); }
   if (p >= 1 && !chimed) { chimed = true; chime(); }
 }
 function enterTimer(){
   const r = run(), f = flightOf(r.name);
   scene.route = { from:HOME.at, to:f.to, city:f.city }; scene.t = 0; scene.plane = HOME.at;
-  $('#t-code').textContent = f.code; $('#t-name').textContent = r.name; $('#t-route').textContent = `${HOME.city} to ${f.city}`;
+  $('#t-code').textContent = f.code; $('#t-name').textContent = r.name; $('#t-from').textContent = HOME.city; $('#t-to').textContent = f.city; $('#t-sched').textContent = `${Math.round(r.guess/60)} min`;
   lastBand = ''; lastSec = -1; chimed = elapsed() >= r.guess;
   show('timer'); setPaused(!!r.pausedAt, true);
   clearInterval(msgTimer); msgTimer = setInterval(()=>{ const r = run(); if (r && !r.pausedAt) say(MSG[band(elapsed()/r.guess)]); }, 50000);
@@ -479,9 +542,12 @@ function startRun(){ if (!pick) return; db.run = { name:pick.n, guess:guess*60, 
 function setPaused(on, silent){
   const r = run(); if (!r) return;
   if (!silent) { if (on && !r.pausedAt) r.pausedAt = Date.now(); if (!on && r.pausedAt) { r.paused += Date.now()-r.pausedAt; r.pausedAt = 0; } save(); }
-  $('#pause').textContent = r.pausedAt ? 'Resume' : 'Pause'; $('#timer').classList.toggle('paused', !!r.pausedAt);
+  $('#pause').textContent = r.pausedAt ? 'Resume' : 'Pause'; $('#timer').classList.toggle('paused', !!r.pausedAt); scene.paused = !!r.pausedAt;
   if (!silent) $('#t-msg').textContent = r.pausedAt ? "Paused. Take a breath, the flight will wait." : 'Back on course.';
 }
+let idleT = 0;
+function wakeUi(){ $('#timer').classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { if (!sheet.classList.contains('on')) $('#timer').classList.add('idle'); else wakeUi(); }, 3500); }
+['pointermove','pointerdown','keydown'].forEach(ev => addEventListener(ev, () => { if (scene.mode === 'timer') wakeUi(); }, {passive:true}));
 function leaveTimer(){ clearInterval(msgTimer); document.title = 'Sunday Reset · Flight'; try { wake && wake.release(); } catch(e){} wake = null; }
 function finish(){
   const r = run(); if (!r) return;
@@ -523,7 +589,7 @@ $('#sh-keep').onclick = closeSheet;
 $('#next').onclick = toPlan; $('#rest').onclick = toPlan;
 const fsToggle = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{}); } catch(e){} };
 $('#fs').onclick = fsToggle;
-document.addEventListener('fullscreenchange', () => { $('#fs').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
+document.addEventListener('fullscreenchange', () => { $('#fs').setAttribute('aria-label', document.fullscreenElement ? 'Exit full screen' : 'Full screen'); });
 document.addEventListener('keydown', e => {
   if (e.target.matches('input')) return;
   const on = id => $('#'+id).classList.contains('on');
