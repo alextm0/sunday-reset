@@ -28,7 +28,6 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .num{font-variant-numeric:tabular-nums}
-#globe{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
 .screen{position:relative;z-index:1;min-height:100vh;display:none}
 .screen.on{display:flex}
 .card{background:var(--surface);border:1px solid transparent;box-shadow:0 0 0 1px var(--line),0 30px 80px -40px #000;border-radius:20px;padding:20px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
@@ -99,11 +98,10 @@ kbd{font:500 12px var(--ui);padding:2px 6px;border-radius:6px;box-shadow:0 0 0 1
 .foot{color:var(--ink-3);font-size:13px;margin:0}
 
 /* timer: the scene is the picture; the clock sits in the sky, everything else hugs the edges */
-#globe{left:-50vw;top:-30vh;width:200vw;height:160vh;transform-origin:50% 62%;transition:transform 1.8s cubic-bezier(.2,0,0,1)}
-body.flying #globe{transform:perspective(1000px) rotateX(52deg)}
-#fog{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease-out;
-  background:radial-gradient(120% 30% at 50% 38%,rgba(120,180,255,.10),rgba(120,180,255,0) 70%),linear-gradient(#03060d 0%,#050a16 24%,rgba(5,10,22,0) 42%),linear-gradient(0deg,rgba(3,6,13,.55),rgba(3,6,13,0) 22%)}
-body.flying #fog{opacity:1}
+#stage{position:fixed;inset:0;z-index:0}
+#stage canvas{display:block;width:100%;height:100%}
+.lbl{position:fixed;left:0;top:0;z-index:0;font-size:13px;font-weight:500;color:var(--ink-2);pointer-events:none;white-space:nowrap;text-shadow:0 1px 8px #000}
+.lbl.dest{color:var(--ink)}
 #timer{display:none;position:fixed;inset:0;padding:clamp(20px,3vw,40px)}
 #timer.on{display:block}
 .sky{position:absolute;left:50%;top:clamp(36px,9vh,110px);translate:-50% 0;text-align:center;display:grid;justify-items:center;gap:6px}
@@ -160,14 +158,14 @@ body.flying #fog{opacity:1}
 @media (max-width:900px){
   #plan{width:100%;padding-bottom:20px}
   .logcard{position:relative;right:auto;bottom:auto;width:auto;margin:0 max(4vw,20px) 32px}
-  body.planning #globe{opacity:.35}
+  body.planning #stage,body.planning .lbl{opacity:.35}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important}}
 </style>
 </head>
 <body class="planning">
-<canvas id="globe" aria-hidden="true"></canvas>
-<div id="fog" aria-hidden="true"></div>
+<div id="stage" aria-hidden="true"></div>
+<div class="lbl" id="l-home" hidden></div><div class="lbl dest" id="l-dest" hidden></div>
 <main>
 <section id="plan" class="screen on" aria-labelledby="plan-h">
   <div>
@@ -293,135 +291,175 @@ const mins = s => { const m = Math.round(s/60); return m < 1 ? 'under a minute' 
 const dayKey = t => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };
 const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
 
-/* ---------- globe ---------- */
-const cv = $('#globe'), ctx = cv.getContext('2d');
+/* ---------- 3D world (three.js, GPU) ---------- */
+const stage = $('#stage');
 const hasD3 = !!window.d3;
-let W = 0, H = 0, VW = 0, VH = 0, OX = 0, OY = 0, DPR = 1;           // canvas is oversized so the tilted view never shows an edge
-const cam = { lon:-HOME.at[0], lat:-38, scale:300, cx:0, cy:0, rot:0 };
-const want = { lon:-HOME.at[0], lat:-38, scale:300, cx:0, cy:0, rot:0 };
-const scene = { mode:'plan', route:null, t:0, hold:0, plane:null, heading:-Math.PI/2, fly:0, paused:false };
-const proj = hasD3 ? d3.geoOrthographic().clipAngle(90).precision(.4) : null;
-const path = hasD3 ? d3.geoPath(proj, ctx) : null;
-const grat = hasD3 ? d3.geoGraticule10() : null;
-const clouds = Array.from({length:14}, (_, i) => ({ x:Math.random(), y:Math.random(), r:.6 + Math.random()*.9, a:.06 + Math.random()*.07, top:i < 3 }));
-function size(){
-  VW = innerWidth; VH = innerHeight; W = VW*2; H = VH*1.6; OX = VW*.5; OY = VH*.3;
-  DPR = Math.min(1.25, devicePixelRatio || 1);
-  cv.width = W*DPR; cv.height = H*DPR; frame(true);
-}
-function frame(snap){
-  const wide = VW > 900;
-  if (scene.mode === 'plan') { want.cx = OX + VW*(VW > 1200 ? .73 : wide ? .68 : .5); want.cy = OY + VH*.5; want.scale = Math.min(VW*(wide?.3:.6), VH*.42); }
-  else if (scene.mode === 'timer') { want.cx = W/2; want.cy = H*.62; want.scale = H*.58; }
-  else { want.cx = OX + VW/2; want.cy = OY + VH*.36; want.scale = Math.max(VW,VH)*1.1; }
-  if (snap) Object.assign(cam, want);
-}
+const scene = { mode:'plan', route:null, t:0, hold:0, plane:null, paused:false };
+let T = null, R = null, S3, cam3, planeObj, fullArc, progGroup, progT = -1, homeSpr, destSpr, destRing, navL, navR;
+let camPos, camLook, camUp, viewX = 0, spin = 0, lastT = performance.now();
 function routeAt(t){ const r = scene.route; return d3.geoInterpolate(r.from, r.to)(Math.max(0, Math.min(1, t))); }
 function planeAt(t, hold){
   if (t <= 1) return routeAt(t);
-  const [lo, la] = scene.route.to, rad = 4, a = hold;
+  const [lo, la] = scene.route.to, rad = 1.6, a = hold;
   return [lo + rad*Math.cos(a)/Math.cos(la*Math.PI/180), la + rad*Math.sin(a)];
 }
-const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
-const rotPt = p => { const c = Math.cos(cam.rot), s = Math.sin(cam.rot), x = p[0]-cam.cx, y = p[1]-cam.cy; return [cam.cx + x*c - y*s, cam.cy + x*s + y*c]; };
-function planeShape(){
-  ctx.beginPath();
-  ctx.moveTo(0,-12); ctx.bezierCurveTo(1.6,-12,1.8,-9,1.8,-6); ctx.lineTo(1.8,-2); ctx.lineTo(12,4); ctx.lineTo(12,6.5); ctx.lineTo(1.8,3.5);
-  ctx.lineTo(1.6,9); ctx.lineTo(5,11.5); ctx.lineTo(5,13); ctx.lineTo(0,11.8); ctx.lineTo(-5,13); ctx.lineTo(-5,11.5); ctx.lineTo(-1.6,9);
-  ctx.lineTo(-1.8,3.5); ctx.lineTo(-12,6.5); ctx.lineTo(-12,4); ctx.lineTo(-1.8,-2); ctx.lineTo(-1.8,-6); ctx.bezierCurveTo(-1.8,-9,-1.6,-12,0,-12); ctx.closePath();
+function size(){ if (!R) return; R.setSize(innerWidth, innerHeight); cam3.aspect = innerWidth/innerHeight; cam3.updateProjectionMatrix(); }
+function frame(){}
+const ll2v = (lon, lat, r = 1) => { const p = (90-lat)*Math.PI/180, t = (lon+180)*Math.PI/180;
+  return new T.Vector3(-r*Math.sin(p)*Math.cos(t), r*Math.cos(p), r*Math.sin(p)*Math.sin(t)); };
+const alt = t => .006 + .03*Math.sin(Math.PI*Math.max(0, Math.min(1, t)));
+const posAt = (t, h = scene.hold) => { const ll = planeAt(t, h); return ll2v(ll[0], ll[1], 1 + (t <= 1 ? alt(t) : .006)); };
+function glowTex(){
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.25,'rgba(255,255,255,.55)'); gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0,0,64,64); return new T.CanvasTexture(c);
 }
-function drawClouds(top, dt){
-  if (scene.fly <= .01) return;
-  const spanX = VW*1.3, spanY = H*.75, x0 = cam.cx - spanX/2, y0 = cam.cy - spanY*.8;
-  for (const c of clouds) {
-    if (c.top !== top) continue;
-    if (!top && !scene.paused && !RM.matches) c.y += dt*(c.top ? .05 : .03);
-    if (c.y > 1) { c.y -= 1; c.x = Math.random(); }
-    const x = x0 + c.x*spanX, y = y0 + c.y*spanY, r = c.r*VH*.28;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, `rgba(220,232,255,${c.a*scene.fly})`); g.addColorStop(1, 'rgba(220,232,255,0)');
-    ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r*2, r*2);
+function earthTex(){
+  const W = 4096, H = 2048, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  g.fillStyle = '#050b17'; g.fillRect(0,0,W,H);
+  const pr = d3.geoEquirectangular().scale(W/(2*Math.PI)).translate([W/2,H/2]), pa = d3.geoPath(pr, g);
+  g.beginPath(); pa(d3.geoGraticule10()); g.strokeStyle = 'rgba(160,200,255,.06)'; g.lineWidth = 1.5; g.stroke();
+  g.beginPath(); pa(LAND); g.fillStyle = '#1a2846'; g.fill(); g.strokeStyle = 'rgba(160,205,255,.4)'; g.lineWidth = 2.2; g.stroke();
+  const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = R.capabilities.getMaxAnisotropy(); return tx;
+}
+function makePlane(){
+  const g = new T.Group(), m = new T.MeshStandardMaterial({ color:0xf3f6fb, roughness:.4, metalness:.15 });
+  // top-down silhouette (swept wings, tailplane), extruded thin, plus a rounded fuselage
+  const sh = new T.Shape(), P = [[0,-12],[1.8,-6],[1.8,-2],[12,4],[12,6.5],[1.8,3.5],[1.6,9],[5,11.5],[5,13],[0,11.8],[-5,13],[-5,11.5],[-1.6,9],[-1.8,3.5],[-12,6.5],[-12,4],[-1.8,-2],[-1.8,-6]];
+  sh.moveTo(0,-12); P.slice(1).forEach(([x,y]) => sh.lineTo(x,y)); sh.closePath();
+  const flat = new T.Mesh(new T.ExtrudeGeometry(sh, { depth:.35, bevelEnabled:true, bevelThickness:.12, bevelSize:.12, bevelSegments:2 }), m);
+  flat.rotation.x = Math.PI/2; flat.rotation.y = Math.PI; flat.scale.setScalar(1/24); flat.position.y = .01;
+  const body = new T.Mesh(new T.CapsuleGeometry(.07, .78, 8, 20), m); body.rotation.x = Math.PI/2; body.position.z = .04; body.position.y = .03;
+  const fin = new T.Mesh(new T.ExtrudeGeometry(new T.Shape([new T.Vector2(0,0), new T.Vector2(.2,0), new T.Vector2(.08,.22), new T.Vector2(-.02,.22)]), { depth:.02, bevelEnabled:false }), m);
+  fin.rotation.y = Math.PI/2; fin.position.set(-.01, .04, -.3);
+  g.add(flat, body, fin);
+  const gt = glowTex(), nav = col => { const s = new T.Sprite(new T.SpriteMaterial({ map:gt, color:col, blending:T.AdditiveBlending, depthWrite:false })); s.scale.setScalar(.12); return s; };
+  navL = nav(0xff4d5e); navL.position.set(.5, .02, -.2); navR = nav(0x3dff9e); navR.position.set(-.5, .02, -.2);
+  g.add(navL, navR); g.scale.setScalar(.014); return g;
+}
+function init3D(THREE){
+  if (!hasD3) return;
+  T = THREE;
+  try { R = new T.WebGLRenderer({ antialias:true, alpha:true, powerPreference:'high-performance' }); } catch(e){ return; }
+  R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R.outputColorSpace = T.SRGBColorSpace;
+  stage.appendChild(R.domElement);
+  S3 = new T.Scene();
+  cam3 = new T.PerspectiveCamera(42, innerWidth/innerHeight, .001, 200); S3.add(cam3);
+  size();
+  // stars
+  const n = 2200, sp = new Float32Array(n*3);
+  for (let i = 0; i < n; i++) { const v = new T.Vector3().randomDirection().multiplyScalar(60 + Math.random()*40); sp.set([v.x, v.y, v.z], i*3); }
+  const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(sp, 3));
+  S3.add(new T.Points(sg, new T.PointsMaterial({ color:0xdfe8ff, size:.18, sizeAttenuation:true, transparent:true, opacity:.7, depthWrite:false })));
+  // earth, lit from over the camera's shoulder
+  S3.add(new T.Mesh(new T.SphereGeometry(1, 160, 120), new T.MeshStandardMaterial({ map:earthTex(), roughness:1, metalness:0, emissive:0x0c1a33, emissiveIntensity:.5 })));
+  S3.add(new T.AmbientLight(0x9fb4e0, .7));
+  const sun = new T.DirectionalLight(0xffffff, 1.6); sun.position.set(-1.5, 2, 1.5); cam3.add(sun); S3.add(sun.target);
+  // atmosphere: outer halo + inner rim
+  const vs = `varying vec3 vN; varying vec3 vP; void main(){ vN = normalize(normalMatrix*normal); vec4 mv = modelViewMatrix*vec4(position,1.); vP = mv.xyz; gl_Position = projectionMatrix*mv; }`;
+  S3.add(new T.Mesh(new T.SphereGeometry(1.045, 96, 64), new T.ShaderMaterial({ vertexShader:vs, side:T.BackSide, blending:T.AdditiveBlending, transparent:true, depthWrite:false,
+    fragmentShader:`varying vec3 vN; varying vec3 vP; void main(){ float f = dot(normalize(-vP), -vN); float i = pow(clamp(1.0 - f, 0., 1.), 2.2) * smoothstep(0.0, 0.35, f); gl_FragColor = vec4(0.45, 0.72, 1.0, 1.0) * i * 1.4; }` })));
+  S3.add(new T.Mesh(new T.SphereGeometry(1.0015, 128, 96), new T.ShaderMaterial({ vertexShader:vs, blending:T.AdditiveBlending, transparent:true, depthWrite:false,
+    fragmentShader:`varying vec3 vN; varying vec3 vP; void main(){ float i = pow(1.0 - clamp(dot(normalize(-vP), vN), 0., 1.), 3.5); gl_FragColor = vec4(0.5, 0.75, 1.0, 1.0) * i * .55; }` })));
+  // city lights
+  const gt = glowTex(), spr = (ll, col, s) => { const m = new T.Sprite(new T.SpriteMaterial({ map:gt, color:col, blending:T.AdditiveBlending, depthWrite:false, transparent:true, sizeAttenuation:false })); m.position.copy(ll2v(ll[0], ll[1], 1.001)); m.scale.setScalar(s); S3.add(m); return m; };
+  Object.values(CITIES).forEach(c => spr(c[1], 0xffd9a0, .014));
+  homeSpr = spr(HOME.at, 0xffffff, .022);
+  destSpr = spr([0,0], 0x8fd0ff, .03); destSpr.visible = false;
+  destRing = new T.Mesh(new T.RingGeometry(.9, 1, 48), new T.MeshBasicMaterial({ color:0x8fd0ff, transparent:true, opacity:.6, side:T.DoubleSide, depthWrite:false, blending:T.AdditiveBlending }));
+  destRing.visible = false; S3.add(destRing);
+  progGroup = new T.Group(); S3.add(progGroup);
+  planeObj = makePlane(); planeObj.visible = false; S3.add(planeObj);
+  camPos = new T.Vector3(); camLook = new T.Vector3(); camUp = new T.Vector3(0,1,0);
+  aim(true);
+}
+let routeKey = '';
+function syncRoute(){
+  const key = scene.route ? scene.route.to.join(',') : '';
+  if (key === routeKey) return; routeKey = key;
+  if (fullArc) { S3.remove(fullArc); fullArc.geometry.dispose(); fullArc = null; }
+  progGroup.clear(); progT = -1;
+  destSpr.visible = destRing.visible = !!scene.route;
+  if (!scene.route) return;
+  const pts = d3.range(161).map(i => { const ll = routeAt(i/160); return ll2v(ll[0], ll[1], 1 + alt(i/160)); });
+  fullArc = new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineDashedMaterial({ color:0xeef2f8, dashSize:.006, gapSize:.008, transparent:true, opacity:.45 }));
+  fullArc.computeLineDistances(); S3.add(fullArc);
+  const d = ll2v(scene.route.to[0], scene.route.to[1], 1.0015); destSpr.position.copy(d);
+  destRing.position.copy(d); destRing.lookAt(d.clone().multiplyScalar(2));
+}
+function syncProgress(){
+  const t = Math.min(1, scene.t);
+  if (!scene.route || scene.mode === 'plan' || t <= .002) { if (progGroup.children.length) progGroup.clear(); progT = -1; return; }
+  if (Math.abs(t - progT) < .0015) return; progT = t;
+  progGroup.children.forEach(c => c.geometry.dispose()); progGroup.clear();
+  const pts = d3.range(65).map(i => { const tt = t*i/64, ll = routeAt(tt); return ll2v(ll[0], ll[1], 1 + alt(tt)); });
+  const curve = new T.CatmullRomCurve3(pts);
+  progGroup.add(new T.Mesh(new T.TubeGeometry(curve, 96, .0008, 8), new T.MeshBasicMaterial({ color:0x9fd8ff })));
+  progGroup.add(new T.Mesh(new T.TubeGeometry(curve, 96, .0028, 8), new T.MeshBasicMaterial({ color:0x8fd0ff, transparent:true, opacity:.1, blending:T.AdditiveBlending, depthWrite:false })));
+}
+// where the camera wants to be
+const tgt = { pos:null, look:null, up:null, view:0 };
+function aim(snap){
+  const wide = innerWidth > 900;
+  if (scene.mode === 'plan') {
+    let lon, lat;
+    if (scene.route) { const m = d3.geoInterpolate(scene.route.from, scene.route.to)(.5); lon = m[0]; lat = m[1] - 8; }
+    else { lon = HOME.at[0] - 10 + 30*Math.sin(spin/24); lat = 30; }
+    tgt.pos = ll2v(lon, lat, 3.3); tgt.look = new T.Vector3(); tgt.up = new T.Vector3(0,1,0);
+    tgt.view = innerWidth > 1200 ? -.22 : wide ? -.17 : 0;
+  } else if (scene.mode === 'timer' && scene.plane) {
+    const P = posAt(scene.t), Q = scene.t < 1 ? posAt(scene.t + .01) : posAt(scene.t, scene.hold + .12), U = P.clone().normalize();
+    const F = Q.clone().sub(P); F.sub(U.clone().multiplyScalar(F.dot(U))).normalize();
+    tgt.pos = P.clone().addScaledVector(F, -.13).addScaledVector(U, .075);
+    tgt.look = P.clone().addScaledVector(F, .2).addScaledVector(U, -.03);
+    tgt.up = U; tgt.view = 0;
+  } else if (scene.route) {
+    const D = ll2v(scene.route.to[0], scene.route.to[1]), U = D.clone().normalize();
+    const S = ll2v(scene.route.from[0], scene.route.from[1]); const back = S.sub(D); back.sub(U.clone().multiplyScalar(back.dot(U))).normalize();
+    tgt.pos = D.clone().addScaledVector(U, .55).addScaledVector(back, .35); tgt.look = D.clone().addScaledVector(back, .22); tgt.up = U; tgt.view = 0;
   }
+  if (snap && tgt.pos) { camPos.copy(tgt.pos); camLook.copy(tgt.look); camUp.copy(tgt.up); viewX = tgt.view; }
 }
-let lastT = performance.now(), spin = 0;
 function draw(now){
   const dt = Math.min(.05, (now - lastT)/1000); lastT = now;
-  if (!hasD3) return;
-  if (scene.mode === 'plan') {
-    want.rot = 0;
-    if (scene.route) { const m = d3.geoInterpolate(scene.route.from, scene.route.to)(.5); want.lon = -m[0]; want.lat = -m[1] + 6; }
-    else if (!RM.matches) { spin += dt*2.2; want.lon = -HOME.at[0] + 25*Math.sin(spin/30); want.lat = -36; }
-  } else if (scene.plane) {
-    want.lon = -scene.plane[0]; want.lat = -scene.plane[1];
-    want.rot = scene.mode === 'timer' ? -scene.heading - Math.PI/2 : 0;
+  if (!R) return;
+  if (!RM.matches && scene.mode === 'plan' && !scene.route) spin += dt;
+  syncRoute(); syncProgress(); aim(false);
+  const k = RM.matches ? 1 : 1 - Math.pow(scene.mode === 'timer' ? .08 : .12, dt);
+  // move along the sphere, not through it
+  const r0 = camPos.length(), r1 = tgt.pos.length(), dir = camPos.clone().normalize().lerp(tgt.pos.clone().normalize(), k).normalize();
+  camPos.copy(dir.multiplyScalar(r0 + (r1 - r0)*k));
+  camLook.lerp(tgt.look, k); camUp.lerp(tgt.up, k).normalize(); viewX += (tgt.view - viewX)*k;
+  cam3.position.copy(camPos); cam3.up.copy(camUp); cam3.lookAt(camLook);
+  const W = innerWidth, H = innerHeight;
+  if (Math.abs(viewX) > .001) cam3.setViewOffset(W, H, viewX*W, 0, W, H); else cam3.clearViewOffset();
+  // plane
+  const showPlane = scene.mode === 'timer' && scene.plane;
+  planeObj.visible = !!showPlane;
+  if (showPlane) {
+    const P = posAt(scene.t), Q = scene.t < 1 ? posAt(scene.t + .002) : posAt(scene.t, scene.hold + .02), U = P.clone().normalize();
+    const F = Q.sub(P); F.sub(U.clone().multiplyScalar(F.dot(U))).normalize();
+    const Rt = new T.Vector3().crossVectors(U, F).normalize();
+    planeObj.position.copy(P); planeObj.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(Rt, U, F));
+    if (scene.t >= 1) planeObj.rotateZ(.28);   // gentle bank while holding
+    const blink = !RM.matches && (now % 1400) < 90; navL.scale.setScalar(blink ? .3 : .12); navR.scale.setScalar(blink ? .3 : .12);
   }
-  const k = RM.matches ? 1 : 1 - Math.pow(.03, dt), kr = RM.matches ? 1 : 1 - Math.pow(.25, dt);
-  let dl = want.lon - cam.lon; dl = ((dl + 540) % 360) - 180;
-  cam.lon += dl*k; cam.lat += (want.lat - cam.lat)*k; cam.scale += (want.scale - cam.scale)*k;
-  cam.cx += (want.cx - cam.cx)*k; cam.cy += (want.cy - cam.cy)*k; cam.rot += wrapA(want.rot - cam.rot)*kr;
-  scene.fly += ((scene.mode === 'timer' ? 1 : 0) - scene.fly)*(RM.matches ? 1 : 1 - Math.pow(.2, dt));
-  proj.rotate([cam.lon, cam.lat]).scale(cam.scale).translate([cam.cx, cam.cy]);
-
-  ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,W,H);
-  const r = cam.scale;
-  const at = ctx.createRadialGradient(cam.cx, cam.cy, r*.97, cam.cx, cam.cy, r*1.14);
-  at.addColorStop(0,'rgba(143,208,255,.22)'); at.addColorStop(.35,'rgba(110,170,255,.08)'); at.addColorStop(1,'rgba(143,208,255,0)');
-  ctx.fillStyle = at; ctx.beginPath(); ctx.arc(cam.cx, cam.cy, r*1.14, 0, Math.PI*2); ctx.fill();
-  // world, turned so the flight always heads up the screen
-  ctx.save(); ctx.translate(cam.cx, cam.cy); ctx.rotate(cam.rot); ctx.translate(-cam.cx, -cam.cy);
-  const sg = ctx.createRadialGradient(cam.cx, cam.cy, r*.2, cam.cx, cam.cy, r);
-  sg.addColorStop(0,'#0b1526'); sg.addColorStop(1,'#04070f');
-  ctx.beginPath(); path({type:'Sphere'}); ctx.fillStyle = sg; ctx.fill();
-  ctx.beginPath(); path(grat); ctx.strokeStyle = `rgba(255,255,255,${.045 - scene.fly*.02})`; ctx.lineWidth = 1; ctx.stroke();
-  ctx.beginPath(); path(LAND); ctx.fillStyle = '#1c2944'; ctx.fill(); ctx.strokeStyle = 'rgba(170,200,255,.16)'; ctx.lineWidth = 1; ctx.stroke();
-  const center = [-cam.lon, -cam.lat], labels = [];
-  const dot = (ll, rad, col) => { if (d3.geoDistance(ll, center) > 1.5) return null; const p = proj(ll); ctx.beginPath(); ctx.arc(p[0], p[1], rad, 0, Math.PI*2); ctx.fillStyle = col; ctx.fill(); return p; };
-  const big = 1 + scene.fly*1.4;
-  Object.values(CITIES).forEach(c => dot(c[1], 1.6*big, 'rgba(255,236,200,.4)'));
-  const hp = dot(HOME.at, 2.6*big, 'rgba(255,255,255,.9)'); if (hp) labels.push([hp, HOME.city, 'rgba(238,242,248,.7)']);
-  const pulse = (Math.sin(now/450) + 1)/2;
-  if (scene.route) {
-    if (scene.mode !== 'timer' || scene.t < 1) {
-      ctx.beginPath(); path({type:'LineString', coordinates:[scene.t > 0 && scene.mode === 'timer' ? routeAt(scene.t) : scene.route.from, scene.route.to]});
-      ctx.setLineDash([2*big, 7*big]); ctx.strokeStyle = 'rgba(238,242,248,.35)'; ctx.lineWidth = 1.5*big; ctx.stroke(); ctx.setLineDash([]);
-    }
-    const dp = dot(scene.route.to, 3*big, '#8fd0ff');
-    if (dp) {
-      ctx.beginPath(); ctx.arc(dp[0], dp[1], (6 + pulse*(RM.matches?0:8))*big, 0, Math.PI*2); ctx.strokeStyle = `rgba(143,208,255,${.5 - pulse*.4})`; ctx.lineWidth = 1.5*big; ctx.stroke();
-      if (!(scene.mode === 'timer' && scene.t >= 1)) labels.push([dp, scene.route.city, '#eef2f8']);
-    }
-    if (scene.mode !== 'plan' && scene.t > 0) {
-      const n = 64, tt = Math.min(1, scene.t), pts = d3.range(n+1).map(i => routeAt(tt*i/n));
-      ctx.beginPath(); path({type:'LineString', coordinates:pts});
-      ctx.strokeStyle = 'rgba(143,208,255,.18)'; ctx.lineWidth = 14*big/1.6; ctx.lineCap = 'round'; ctx.stroke();
-      ctx.strokeStyle = '#a6dcff'; ctx.lineWidth = 2.2*big; ctx.shadowColor = 'rgba(143,208,255,.9)'; ctx.shadowBlur = 14; ctx.stroke(); ctx.shadowBlur = 0;
-    }
-  }
-  ctx.restore();
-  drawClouds(false, dt);
-  // plane, with its shadow far below and navigation lights
-  if (scene.plane && scene.mode === 'timer') {
-    const p0 = proj(scene.plane), q0 = proj(planeAt(scene.t + (scene.t < 1 ? .003 : 0), scene.hold + (scene.t >= 1 ? .05 : 0)));
-    if (p0 && q0 && Math.hypot(q0[0]-p0[0], q0[1]-p0[1]) > .02) scene.heading = Math.atan2(q0[1]-p0[1], q0[0]-p0[0]);
-    if (p0) {
-      const p = rotPt(p0), ang = scene.heading + cam.rot + Math.PI/2, s = 3.2*scene.fly + 1;
-      ctx.save(); ctx.translate(p[0] + 60, p[1] + 90); ctx.rotate(ang); ctx.scale(s, s); planeShape();
-      ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.filter = 'blur(3px)'; ctx.fill(); ctx.filter = 'none'; ctx.restore();
-      ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(ang); ctx.scale(s, s); planeShape();
-      const pg = ctx.createLinearGradient(-12, 0, 12, 0); pg.addColorStop(0,'#c9d3e2'); pg.addColorStop(.5,'#ffffff'); pg.addColorStop(1,'#c9d3e2');
-      ctx.fillStyle = pg; ctx.fill();
-      const blink = (now % 1400) < 90;
-      const light = (x, y, col, rr) => { ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI*2); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 8; ctx.fill(); ctx.shadowBlur = 0; };
-      light(-12, 5.2, '#ff4d5e', .9); light(12, 5.2, '#3dff9e', .9);
-      if (blink && !RM.matches) { light(-12, 5.2, '#ffffff', 1.6); light(12, 5.2, '#ffffff', 1.6); }
-      ctx.restore();
-    }
-  }
-  drawClouds(true, dt);
-  ctx.font = `500 ${Math.round(12*big)}px "Inter Tight", system-ui, sans-serif`; ctx.textBaseline = 'middle';
-  for (const [p, t, col] of labels) { const q = rotPt(p); ctx.fillStyle = col; ctx.fillText(t, q[0] + 10*big, q[1]); }
+  if (destRing.visible) { const p = RM.matches ? .5 : (now/1600) % 1; const rs = scene.mode === 'plan' ? 1 : .35; destRing.scale.setScalar((.012 + p*.035)*rs); destRing.material.opacity = .7*(1-p); }
+  R.render(S3, cam3);
+  placeLabel($('#l-home'), HOME.at, HOME.city, true);
+  placeLabel($('#l-dest'), scene.route && scene.route.to, scene.route && scene.route.city, !(scene.mode === 'timer' && scene.t >= 1));
+}
+function placeLabel(el, ll, text, ok){
+  if (!ll || !ok) { el.hidden = true; return; }
+  const v = ll2v(ll[0], ll[1], 1.001), toCam = cam3.position.clone().sub(v);
+  if (toCam.dot(v) <= 0) { el.hidden = true; return; }
+  const p = v.clone().project(cam3);
+  if (p.z > 1 || Math.abs(p.x) > 1.1 || Math.abs(p.y) > 1.1) { el.hidden = true; return; }
+  el.hidden = false; if (el.textContent !== text) el.textContent = text;
+  el.style.transform = `translate(${(p.x*.5+.5)*innerWidth + 12}px, ${(-p.y*.5+.5)*innerHeight - 9}px)`;
 }
 function loop(now){ step(); draw(now); requestAnimationFrame(loop); }
+import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').then(init3D).catch(() => {});
 
 /* ---------- plan ---------- */
 let pick = null, guess = 15;
