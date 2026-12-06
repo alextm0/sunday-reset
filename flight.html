@@ -114,7 +114,7 @@ body.planning #stage.grabbing{cursor:grabbing}
 .side{transition:opacity .65s ease-out;pointer-events:auto}
 .idle .side{opacity:0;pointer-events:none}
 .idle .side.keep{opacity:.72}
-.s-left{position:absolute;left:clamp(20px,3vw,40px);top:50%;transform:translateY(-50%);width:min(300px,28vw);display:grid;gap:16px;padding:18px 20px;border-radius:18px;background:rgba(6,10,20,.46);border:1px solid rgba(170,210,255,.09)}
+.s-left{position:absolute;left:clamp(20px,3vw,40px);top:50%;transform:translateY(-50%);width:min(300px,28vw);display:grid;gap:16px;padding:18px 20px;border-radius:18px;background:rgba(5,9,18,.34);border:1px solid rgba(170,210,255,.08)}
 .flt{display:grid;gap:2px}
 .flt .code{font-size:12px;letter-spacing:.04em;color:var(--accent)}
 .flt b{font:500 20px/1.25 var(--ui)}
@@ -356,10 +356,9 @@ const CAM_MODES = ['cruise', 'wing', 'airspace'];
 const CAM_LABELS = { cruise: 'Cruise', wing: 'Wing', airspace: 'Airspace' };
 const scene = { mode:'plan', route:null, curve:null, t:0, hold:0, paused:false, camMode:'cruise' };
 
-let T = null, R = null, S3, cam3, earthMat, cloudMesh, cloudMat, atmoMat;
+let T = null, R = null, S3, cam3, earthMat, cloudMesh, cloudMat, cirrusMesh, cirrusMat, atmoMat;
 let planeObj, navL, navR, strobeSpr, fullArcGroup, routeCoreMat, routeGlowMat;
 let homeSpr, destSpr, destRing, contrailL, contrailR, trailPosL, trailPosR;
-let cloudPool = [];
 let camPos, camLook, camUp, viewX = 0, lastViewX = 999, spin = 0, lastT = performance.now();
 let dragYaw = 0, dragPitch = 0, dragging = false, dragX = 0, dragY = 0;
 let fpsFrames = 0, fpsSum = 0, fpsNow = 60, curDpr = 1, maxDpr = 1.5, dprCooldown = 0;
@@ -398,20 +397,6 @@ function glowTex(){
   gr.addColorStop(.65,'rgba(255,255,255,.12)');
   gr.addColorStop(1,'rgba(255,255,255,0)');
   g.fillStyle = gr; g.fillRect(0,0,64,64);
-  return new T.CanvasTexture(c);
-}
-
-function puffTex(){
-  const c = document.createElement('canvas'); c.width = c.height = 128;
-  const g = c.getContext('2d');
-  const blobs = [[64,64,52,.42],[44,68,34,.32],[84,68,36,.32],[62,48,32,.26],[54,76,28,.22]];
-  for (const [x,y,r,a] of blobs) {
-    const gr = g.createRadialGradient(x,y,0,x,y,r);
-    gr.addColorStop(0,`rgba(255,255,255,${a})`);
-    gr.addColorStop(.5,`rgba(235,244,255,${a*.45})`);
-    gr.addColorStop(1,'rgba(255,255,255,0)');
-    g.fillStyle = gr; g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fill();
-  }
   return new T.CanvasTexture(c);
 }
 
@@ -535,44 +520,6 @@ function buildEarthDataTex(){
   return tx;
 }
 
-/* Tileable 1024x512 wispy cloud deck texture */
-function buildCloudTex(){
-  const W = 1024, H = 512;
-  const c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d');
-  g.clearRect(0,0,W,H);
-  let seed = 4242;
-  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-  for (let i = 0; i < 340; i++) {
-    const cx = rnd() * W;
-    const latBias = (rnd() - 0.5) * 0.86 + 0.5; // avoid extreme poles
-    const cy = latBias * H;
-    const rx = 24 + rnd() * 78;
-    const ry = rx * (0.28 + rnd() * 0.32);
-    const a = 0.04 + rnd() * 0.11;
-    // draw wrapped horizontally for seamless antimeridian
-    for (const sx of [0, -W, W]) {
-      const x = cx + sx;
-      if (x + rx < 0 || x - rx > W) continue;
-      g.save();
-      g.translate(x, cy);
-      g.rotate((rnd() - 0.5) * 0.45);
-      g.scale(1, ry / rx);
-      const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx);
-      gr.addColorStop(0, `rgba(255,255,255,${a})`);
-      gr.addColorStop(0.55, `rgba(235,244,255,${a * 0.45})`);
-      gr.addColorStop(1, 'rgba(255,255,255,0)');
-      g.fillStyle = gr;
-      g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill();
-      g.restore();
-    }
-  }
-  const tx = new T.CanvasTexture(c);
-  tx.wrapS = T.RepeatWrapping; tx.wrapT = T.ClampToEdgeWrapping;
-  tx.needsUpdate = true;
-  return tx;
-}
-
 /* Sculpted 3D commercial jetliner (~800 tris), nose pointing +Z, up +Y */
 function makePlane(){
   const g = new T.Group();
@@ -617,10 +564,13 @@ function makePlane(){
   lWing.rotation.z = -0.06;
   g.add(rWing, lWing);
 
-  // Winglets
-  const wlGeo = new T.BoxGeometry(0.01, 0.065, 0.06);
-  const rWl = new T.Mesh(wlGeo, bodyMat); rWl.position.set(0.585, 0.052, -0.18); rWl.rotation.z = -0.22; rWl.rotation.x = -0.35;
-  const lWl = new T.Mesh(wlGeo, bodyMat); lWl.position.set(-0.585, 0.052, -0.18); lWl.rotation.z = 0.22; lWl.rotation.x = -0.35;
+  // Swept blended winglets
+  const wlShape = new T.Shape();
+  wlShape.moveTo(0, 0); wlShape.lineTo(0.08, 0); wlShape.lineTo(0.02, 0.082); wlShape.lineTo(-0.015, 0.082); wlShape.closePath();
+  const wlGeo = new T.ExtrudeGeometry(wlShape, { depth:0.008, bevelEnabled:false });
+  wlGeo.rotateY(Math.PI / 2);
+  const rWl = new T.Mesh(wlGeo, bodyMat); rWl.position.set(0.556, 0.025, -0.18); rWl.rotation.z = -0.26;
+  const lWl = new T.Mesh(wlGeo, bodyMat); lWl.position.set(-0.564, 0.025, -0.18); lWl.rotation.z = 0.26;
   g.add(rWl, lWl);
 
   // Twin underwing turbofan engines
@@ -692,8 +642,8 @@ function init3D(THREE){
   _vDir = new T.Vector3(); _m4 = new T.Matrix4(); _q1 = new T.Quaternion();
   camPos = new T.Vector3(); camLook = new T.Vector3(); camUp = new T.Vector3(0,1,0);
 
-  // Twilight sun direction: places Europe in serene deep twilight/night with golden sunset horizon ahead
-  sunDir = new T.Vector3(-0.90, 0.18, -0.38).normalize();
+  // Twilight sun direction: places Europe in deep nocturnal indigo/twilight with warm golden sunset horizon ahead
+  sunDir = new T.Vector3(-0.96, 0.14, -0.24).normalize();
 
   size();
 
@@ -713,7 +663,37 @@ function init3D(THREE){
   sg.setAttribute('color', new T.BufferAttribute(sc, 3));
   S3.add(new T.Points(sg, new T.PointsMaterial({ vertexColors:true, size:.20, sizeAttenuation:true, transparent:true, opacity:.78, depthWrite:false })));
 
-  // Earth sphere with single-pass custom twilight + city lights + ocean glint + Fresnel rim shader
+  // Earth sphere with single-pass custom twilight + procedural micro-detail + sparkling city lights + Fresnel rim
+  const noiseGLSL = `
+    float hash3(vec3 p) {
+      p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3));
+      p *= 17.0;
+      return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+    }
+    float noise3(vec3 x) {
+      vec3 i = floor(x);
+      vec3 f = fract(x);
+      f = f * f * (3.0 - 2.0 * f);
+      return mix(
+        mix(mix(hash3(i + vec3(0,0,0)), hash3(i + vec3(1,0,0)), f.x),
+            mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y),
+        mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x),
+            mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y),
+        f.z
+      );
+    }
+    float fbm3(vec3 p) {
+      float v = 0.0;
+      float a = 0.5;
+      for (int i = 0; i < 3; i++) {
+        v += a * noise3(p);
+        p = p * 2.03 + vec3(13.1, 7.7, 5.3);
+        a *= 0.5;
+      }
+      return v;
+    }
+  `;
+
   const earthTex = buildEarthDataTex();
   earthMat = new T.ShaderMaterial({
     uniforms: {
@@ -724,9 +704,11 @@ function init3D(THREE){
       varying vec2 vUv;
       varying vec3 vWorldN;
       varying vec3 vViewDir;
+      varying vec3 vWorldPos;
       void main() {
         vUv = uv;
         vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
         vWorldN = normalize(mat3(modelMatrix) * normal);
         vViewDir = normalize(cameraPosition - wp.xyz);
         gl_Position = projectionMatrix * viewMatrix * wp;
@@ -738,6 +720,8 @@ function init3D(THREE){
       varying vec2 vUv;
       varying vec3 vWorldN;
       varying vec3 vViewDir;
+      varying vec3 vWorldPos;
+      ${noiseGLSL}
       void main() {
         vec4 d = texture2D(uData, vUv);
         float land = smoothstep(0.35, 0.65, d.r);
@@ -750,35 +734,43 @@ function init3D(THREE){
         vec3 L = normalize(uSunDir);
 
         float NdotL = dot(N, L);
-        float day = smoothstep(-0.20, 0.30, NdotL);
-        float twi = exp(-pow((NdotL + 0.02) * 5.2, 2.0));
+        float day = smoothstep(-0.18, 0.34, NdotL);
+        float twi = exp(-pow((NdotL + 0.03) * 4.8, 2.0));
 
-        // Ocean colors + coastal shelf + sun glint
-        vec3 oceanNight = vec3(0.016, 0.036, 0.082);
-        vec3 oceanDay   = vec3(0.050, 0.135, 0.275) + vec3(0.02, 0.055, 0.095) * elev;
+        // Infinite-resolution procedural micro-detail
+        float microLand = fbm3(vWorldPos * 38.0);
+        float microSea  = noise3(vWorldPos * 180.0);
+
+        // Ocean colors + coastal shelf + sun/moon shimmer
+        vec3 oceanNight = vec3(0.011, 0.024, 0.056) + vec3(0.004, 0.009, 0.018) * microSea;
+        vec3 oceanDay   = vec3(0.038, 0.110, 0.235) + vec3(0.018, 0.045, 0.085) * elev;
         vec3 ocean = mix(oceanNight, oceanDay, day);
-        ocean += vec3(0.16, 0.10, 0.06) * twi * 0.45;
+        ocean += vec3(0.18, 0.10, 0.05) * twi * 0.42;
         vec3 H = normalize(L + V);
-        float spec = pow(max(dot(N, H), 0.0), 42.0) * smoothstep(-0.12, 0.22, NdotL);
-        ocean += vec3(1.0, 0.72, 0.46) * spec * 0.42;
+        float spec = pow(max(dot(N, H), 0.0), 46.0) * smoothstep(-0.14, 0.22, NdotL);
+        ocean += vec3(1.0, 0.72, 0.44) * spec * (0.36 + 0.14 * microSea);
 
-        // Land colors + terrain shading + crisp coastline
-        vec3 landNight = vec3(0.035, 0.058, 0.115) + vec3(0.012, 0.018, 0.032) * elev;
-        vec3 landDay   = vec3(0.095, 0.155, 0.260) + vec3(0.045, 0.060, 0.080) * elev;
+        // Land colors + crisp procedural terrain relief + coastline
+        float relief = elev * 0.55 + microLand * 0.45;
+        vec3 landNight = vec3(0.022, 0.038, 0.078) + vec3(0.014, 0.022, 0.036) * relief;
+        vec3 landDay   = vec3(0.078, 0.132, 0.225) + vec3(0.048, 0.062, 0.082) * relief;
         vec3 ground = mix(landNight, landDay, day);
-        ground += vec3(0.22, 0.14, 0.08) * twi * 0.38;
+        ground += vec3(0.24, 0.14, 0.07) * twi * 0.36;
 
         vec3 col = mix(ocean, ground, land);
-        col += vec3(0.45, 0.72, 0.96) * coast * mix(0.26, 0.38, day);
+        col += vec3(0.42, 0.70, 0.96) * coast * mix(0.22, 0.34, day);
 
-        // Warm night city lights
-        float nightMask = 1.0 - smoothstep(-0.16, 0.14, NdotL);
-        col += vec3(1.0, 0.78, 0.42) * city * nightMask * 1.15;
+        // Sparkling high-frequency golden city lights
+        float nightMask = 1.0 - smoothstep(-0.14, 0.16, NdotL);
+        float gridA = smoothstep(0.42, 0.85, noise3(vWorldPos * 260.0));
+        float gridB = smoothstep(0.55, 0.92, noise3(vWorldPos * 620.0));
+        float sparkle = mix(0.32, 1.55, gridA * 0.65 + gridB * 0.85);
+        col += vec3(1.0, 0.78, 0.40) * city * nightMask * sparkle * 1.35;
 
-        // Built-in atmospheric Fresnel aerial perspective (replaces inner atmo sphere)
+        // Built-in atmospheric Fresnel aerial perspective
         float fres = pow(1.0 - max(dot(N, V), 0.0), 3.4);
-        vec3 rimCol = mix(vec3(0.32, 0.62, 1.0), vec3(1.0, 0.62, 0.38), twi * 0.75 + day * 0.18);
-        col += rimCol * fres * 0.62;
+        vec3 rimCol = mix(vec3(0.30, 0.60, 1.0), vec3(1.0, 0.58, 0.34), twi * 0.80 + day * 0.15);
+        col += rimCol * fres * 0.64;
 
         gl_FragColor = vec4(col, 1.0);
       }
@@ -786,49 +778,82 @@ function init3D(THREE){
   });
   S3.add(new T.Mesh(new T.SphereGeometry(1, 96, 64), earthMat));
 
-  // 3D Cloud Deck Sphere
+  // Two-layer infinite-resolution procedural GPU cloud decks (cumulus + cirrus)
+  const cloudVS = `
+    varying vec3 vWorldN;
+    varying vec3 vViewDir;
+    varying vec3 vLocalPos;
+    void main() {
+      vLocalPos = position;
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      vWorldN = normalize(mat3(modelMatrix) * normal);
+      vViewDir = normalize(cameraPosition - wp.xyz);
+      gl_Position = projectionMatrix * viewMatrix * wp;
+    }
+  `;
   cloudMat = new T.ShaderMaterial({
-    uniforms: {
-      uCloud: { value: buildCloudTex() },
-      uSunDir: { value: sunDir }
-    },
+    uniforms: { uSunDir: { value: sunDir }, uTime: { value: 0 } },
     transparent: true,
     depthWrite: false,
-    vertexShader: `
-      varying vec2 vUv;
-      varying vec3 vWorldN;
-      varying vec3 vViewDir;
-      void main() {
-        vUv = uv;
-        vec4 wp = modelMatrix * vec4(position, 1.0);
-        vWorldN = normalize(mat3(modelMatrix) * normal);
-        vViewDir = normalize(cameraPosition - wp.xyz);
-        gl_Position = projectionMatrix * viewMatrix * wp;
-      }
-    `,
+    vertexShader: cloudVS,
     fragmentShader: `
-      uniform sampler2D uCloud;
       uniform vec3 uSunDir;
-      varying vec2 vUv;
+      uniform float uTime;
       varying vec3 vWorldN;
       varying vec3 vViewDir;
+      varying vec3 vLocalPos;
+      ${noiseGLSL}
       void main() {
-        float c = texture2D(uCloud, vUv).a;
+        vec3 p = vLocalPos * 11.0 + vec3(uTime * 0.012, 0.0, uTime * 0.004);
+        float n = fbm3(p);
+        float c = smoothstep(0.47, 0.78, n);
         if (c < 0.01) discard;
         vec3 N = normalize(vWorldN);
         vec3 V = normalize(vViewDir);
         float NdotL = dot(N, normalize(uSunDir));
-        float day = smoothstep(-0.22, 0.25, NdotL);
-        float twi = exp(-pow((NdotL + 0.02) * 5.0, 2.0));
-        vec3 cloudCol = mix(vec3(0.36, 0.48, 0.68), vec3(0.92, 0.95, 1.0), day);
-        cloudCol = mix(cloudCol, vec3(1.0, 0.72, 0.50), twi * 0.68);
-        float edgeFade = smoothstep(0.04, 0.32, max(dot(N, V), 0.0));
-        gl_FragColor = vec4(cloudCol, c * edgeFade * 0.72);
+        float day = smoothstep(-0.22, 0.28, NdotL);
+        float twi = exp(-pow((NdotL + 0.02) * 4.8, 2.0));
+        vec3 col = mix(vec3(0.22, 0.32, 0.50), vec3(0.90, 0.94, 1.0), day);
+        col = mix(col, vec3(1.0, 0.68, 0.44), twi * 0.74);
+        float edgeFade = smoothstep(0.04, 0.30, max(dot(N, V), 0.0));
+        gl_FragColor = vec4(col, c * edgeFade * 0.44);
       }
     `
   });
-  cloudMesh = new T.Mesh(new T.SphereGeometry(1.007, 64, 48), cloudMat);
+  cloudMesh = new T.Mesh(new T.SphereGeometry(1.0045, 64, 48), cloudMat);
   S3.add(cloudMesh);
+
+  cirrusMat = new T.ShaderMaterial({
+    uniforms: { uSunDir: { value: sunDir }, uTime: { value: 0 } },
+    transparent: true,
+    depthWrite: false,
+    vertexShader: cloudVS,
+    fragmentShader: `
+      uniform vec3 uSunDir;
+      uniform float uTime;
+      varying vec3 vWorldN;
+      varying vec3 vViewDir;
+      varying vec3 vLocalPos;
+      ${noiseGLSL}
+      void main() {
+        vec3 p = vLocalPos * vec3(18.0, 28.0, 18.0) + vec3(uTime * 0.022, 0.0, -uTime * 0.006);
+        float n = 0.65 * noise3(p) + 0.35 * noise3(p * 2.15 + vec3(4.2));
+        float c = smoothstep(0.56, 0.86, n);
+        if (c < 0.01) discard;
+        vec3 N = normalize(vWorldN);
+        vec3 V = normalize(vViewDir);
+        float NdotL = dot(N, normalize(uSunDir));
+        float day = smoothstep(-0.22, 0.28, NdotL);
+        float twi = exp(-pow((NdotL + 0.02) * 4.8, 2.0));
+        vec3 col = mix(vec3(0.32, 0.44, 0.66), vec3(0.96, 0.98, 1.0), day);
+        col = mix(col, vec3(1.0, 0.74, 0.52), twi * 0.78);
+        float edgeFade = smoothstep(0.05, 0.32, max(dot(N, V), 0.0));
+        gl_FragColor = vec4(col, c * edgeFade * 0.24);
+      }
+    `
+  });
+  cirrusMesh = new T.Mesh(new T.SphereGeometry(1.009, 48, 36), cirrusMat);
+  S3.add(cirrusMesh);
 
   // Outer Atmospheric Limb Halo
   atmoMat = new T.ShaderMaterial({
@@ -897,16 +922,6 @@ function init3D(THREE){
   fullArcGroup = new T.Group();
   S3.add(fullArcGroup);
 
-  // 3D In-flight cloud corridor pool (32 sprites)
-  const pTex = puffTex();
-  for (let i = 0; i < 32; i++) {
-    const mat = new T.SpriteMaterial({ map:pTex, color:0xc8d8f0, transparent:true, opacity:0, depthWrite:false });
-    const spMesh = new T.Sprite(mat);
-    spMesh.visible = false;
-    S3.add(spMesh);
-    cloudPool.push({ spr:spMesh, mat, lon:0, lat:0, r:1.016, scale:0.06, along:0, side:0, active:false });
-  }
-
   // Sculpted 3D Jetliner + Twin Contrails
   planeObj = makePlane();
   planeObj.visible = false;
@@ -916,7 +931,7 @@ function init3D(THREE){
     const arr = new Float32Array(TRAIL_N * 3);
     const geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.BufferAttribute(arr, 3));
-    const mat = new T.LineBasicMaterial({ color:0xcce8ff, transparent:true, opacity:.34, blending:T.AdditiveBlending, depthWrite:false });
+    const mat = new T.LineBasicMaterial({ color:0xdcf0ff, transparent:true, opacity:.42, blending:T.AdditiveBlending, depthWrite:false });
     const line = new T.Line(geo, mat);
     line.frustumCulled = false;
     line.visible = false;
@@ -982,7 +997,7 @@ function syncRoute(){
         } else {
           float done = 1.0 - smoothstep(uProgress - 0.015, uProgress + 0.004, vUv.x);
           float head = exp(-pow((vUv.x - uProgress) * 32.0, 2.0));
-          float a = done * 0.16 + head * 0.35;
+          float a = done * 0.11 + head * 0.24;
           if (a < 0.005) discard;
           gl_FragColor = vec4(0.62, 0.86, 1.0, a);
         }
@@ -1007,10 +1022,10 @@ function syncRoute(){
     `
   });
 
-  routeCoreMat = mkArcMat(.00055, false);
-  routeGlowMat = mkArcMat(.0016, true);
-  fullArcGroup.add(new T.Mesh(new T.TubeGeometry(curve, 110, .00055, 6, false), routeCoreMat));
-  fullArcGroup.add(new T.Mesh(new T.TubeGeometry(curve, 110, .0016, 6, false), routeGlowMat));
+  routeCoreMat = mkArcMat(.00034, false);
+  routeGlowMat = mkArcMat(.00095, true);
+  fullArcGroup.add(new T.Mesh(new T.TubeGeometry(curve, 110, .00034, 6, false), routeCoreMat));
+  fullArcGroup.add(new T.Mesh(new T.TubeGeometry(curve, 110, .00095, 6, false), routeGlowMat));
 
   llToUnit(scene.route.to[0], scene.route.to[1], destSpr.position).multiplyScalar(1.0015);
   destRing.position.copy(destSpr.position);
@@ -1027,41 +1042,6 @@ function posAt(t, h, out){
   const lon = lo + rad * Math.cos(h) / Math.cos(la * DEG);
   const lat = la + rad * Math.sin(h);
   return llToUnit(lon, lat, out).multiplyScalar(1.010);
-}
-
-/* ---------- 3D Cloud Corridor Pool (zero-alloc tangent frame recycling) ---------- */
-function updateCloudCorridor(P, F, Rt, U, active){
-  if (!active) {
-    for (let i = 0; i < cloudPool.length; i++) cloudPool[i].spr.visible = false;
-    return;
-  }
-  for (let i = 0; i < cloudPool.length; i++) {
-    const c = cloudPool[i];
-    if (!c.active) {
-      c.active = true;
-      c.along = -0.06 + (i / cloudPool.length) * 0.34;
-      c.side = (((i * 73) % 100) / 100 - 0.5) * 0.30;
-      c.r = 1.007 + ((i * 37) % 10) * 0.0005;
-      c.scale = 0.036 + ((i * 53) % 10) * 0.0022;
-      _vTmp.copy(P).normalize().addScaledVector(F, c.along).addScaledVector(Rt, c.side).normalize().multiplyScalar(c.r);
-      c.spr.position.copy(_vTmp);
-    } else {
-      // Check how far ahead/behind the plane this cloud is
-      const dAlong = _vTmp.copy(c.spr.position).sub(P).dot(F);
-      const dSide = _vTmp.dot(Rt);
-      if (dAlong < -0.11 || dAlong > 0.36 || Math.abs(dSide) > 0.24) {
-        c.along = 0.22 + ((i * 19) % 10) * 0.012;
-        c.side = (((i * 89 + Math.round(scene.t * 100)) % 100) / 100 - 0.5) * 0.30;
-        _vTmp.copy(P).normalize().addScaledVector(F, c.along).addScaledVector(Rt, c.side).normalize().multiplyScalar(c.r);
-        c.spr.position.copy(_vTmp);
-      }
-    }
-    const dist = c.spr.position.distanceTo(P);
-    const fade = Math.max(0, Math.min(1, (0.34 - dist) / 0.12)) * Math.max(0, Math.min(1, (dist - 0.01) / 0.04));
-    c.spr.visible = fade > 0.02;
-    c.spr.scale.setScalar(c.scale);
-    c.mat.opacity = fade * 0.38;
-  }
 }
 
 /* ---------- Camera Aiming (Cruise, Wing, Airspace, Plan, Result) ---------- */
@@ -1094,9 +1074,9 @@ function aim(snap){
     _vRt.crossVectors(_vU, _vF).normalize(); // +Rt is Port
 
     if (scene.camMode === 'wing') {
-      // Passenger window view looking out over the port wing, engine & red wingtip light toward the horizon
-      _vTgtPos.copy(_vP).addScaledVector(_vRt, 0.0014).addScaledVector(_vU, 0.0020).addScaledVector(_vF, 0.0026);
-      _vTgtLook.copy(_vP).addScaledVector(_vRt, 0.14).addScaledVector(_vF, -0.025).addScaledVector(_vU, -0.012);
+      // Starboard passenger window view looking out over the right wing, engine & emerald wingtip light (clear of left HUD)
+      _vTgtPos.copy(_vP).addScaledVector(_vRt, -0.0032).addScaledVector(_vU, 0.0024).addScaledVector(_vF, -0.0042);
+      _vTgtLook.copy(_vP).addScaledVector(_vRt, -0.095).addScaledVector(_vF, 0.045).addScaledVector(_vU, -0.009);
       _vTgtUp.copy(_vU);
     } else if (scene.camMode === 'airspace') {
       // Elevated oblique 3D orbital view
@@ -1104,9 +1084,9 @@ function aim(snap){
       _vTgtLook.copy(_vP).addScaledVector(_vF, 0.16).addScaledVector(_vU, -0.04);
       _vTgtUp.copy(_vU);
     } else {
-      // Default Cruise: sweeping 3/4 rear-starboard chase camera with curved twilight horizon & starry sky above
-      _vTgtPos.copy(_vP).addScaledVector(_vF, -0.095).addScaledVector(_vRt, -0.024).addScaledVector(_vU, 0.028);
-      _vTgtLook.copy(_vP).addScaledVector(_vF, 0.26).addScaledVector(_vU, 0.008);
+      // Default Cruise: sweeping 3/4 port-aft chase camera with curved twilight horizon & starry sky above
+      _vTgtPos.copy(_vP).addScaledVector(_vF, -0.13).addScaledVector(_vRt, 0.032).addScaledVector(_vU, 0.042);
+      _vTgtLook.copy(_vP).addScaledVector(_vF, 0.28).addScaledVector(_vU, 0.002);
       _vTgtUp.copy(_vU);
     }
     tgtView = 0;
@@ -1167,7 +1147,11 @@ function draw(now){
   }
 
   if (!RM.matches && scene.mode === 'plan' && !scene.route && !dragging) spin += dt;
-  if (!RM.matches && cloudMesh) cloudMesh.rotation.y += dt * 0.0022;
+  if (!RM.matches) {
+    const tSec = now * 0.001;
+    if (cloudMat) cloudMat.uniforms.uTime.value = tSec;
+    if (cirrusMat) cirrusMat.uniforms.uTime.value = tSec;
+  }
 
   syncRoute();
   fullArcGroup.visible = scene.mode !== 'result';
@@ -1228,9 +1212,6 @@ function draw(now){
     const strobe = !RM.matches && ((now % 1800) < 45 || ((now % 1800) > 140 && (now % 1800) < 185));
     strobeSpr.scale.setScalar(strobe ? .32 : .001);
 
-    // Update 3D cloud corridor
-    updateCloudCorridor(_vP, _vF, _vRt, _vU, true);
-
     // Update twin engine contrails in-place
     const eOffR = 0.0031, eOffU = -0.0005, eOffB = -0.0010;
     if (!trailSeeded) {
@@ -1260,8 +1241,6 @@ function draw(now){
       contrailL.geometry.attributes.position.needsUpdate = true;
       contrailR.geometry.attributes.position.needsUpdate = true;
     }
-  } else {
-    updateCloudCorridor(_vP, _vF, _vRt, _vU, false);
   }
 
   if (destRing.visible) {
